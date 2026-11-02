@@ -69,6 +69,9 @@ Populate the static genre tree, build the catalog seeding CLI, and enforce schem
   - [x] Verify no duplicate `id` or `providerTrackId` exists within a channel.
   - [x] Verify `(track.snippetOffsetMs ?? 0) + 16000 <= 30000` for every track.
   - [x] Verify Daily-eligible channels meet the 30-track minimum.
+- [x] **3.5 Hyperpop Catalog Expansion (`src/data/tracks/electronic.json`)**
+  - [x] Run `npm run catalog:add` against the Deezer API to pull additional tracks for `electronic.underground.hyperpop` (targeting artists such as `kurtains`, `glaive`, `ericdoa`, `westwood`, `2hollis`, and `brakence`).
+  - [x] Append normalized `Track` entries to `src/data/tracks/electronic.json` and run `npm run test` to verify no duplicate `id` or `providerTrackId` values and valid snippet offsets.
 
 ---
 
