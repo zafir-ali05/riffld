@@ -118,32 +118,32 @@ Connect browser APIs (`localStorage`, Web Audio / HTML5 Audio) and round state m
 
 Build a fast, high-contrast, keyboard-accessible, mobile-first (360px+) interface using Tailwind CSS.
 
-- [ ] **6.1 Shared UI Primitives (`src/components/ui/`)**
-  - [ ] Build lightweight accessible primitives (buttons, modal dialog with `Esc` close and focus trap, status badges) with visible focus rings and `prefers-reduced-motion` support.
-- [ ] **6.2 Genre Picker & Navigation (`src/components/genre/`)**
-  - [ ] `GenrePicker.tsx`: Browse root genres, subgenres, and micro-genres with track counts and Daily eligibility indicators.
-  - [ ] `SubgenreDrawer.tsx`: Drill down into subgenres/micro-genres and launch either Daily Mode (`/daily/[genre]`) or Infinite Mode (`/play/[genre]`).
-- [ ] **6.3 Core Game Board Components (`src/components/game/`)**
-  - [ ] `SnippetPlayer.tsx`: Progress bar segmented by `1s / 2s / 4s / 7s / 11s / 16s`, Play/Stop toggle (`Space` shortcut when input unfocused), loading indicator, and error/retry state.
-  - [ ] `GuessInput.tsx`: WAI-ARIA combobox powered by Fuse.js over the active channel's catalog, supporting arrow-key navigation, `Enter` to submit, empty search state, and a "Skip" button.
-  - [ ] `GuessList.tsx`: 6 attempt rows displaying submitted song/artist guesses and accessible feedback indicators (color + icon/label + `aria-label` for `"correct"`, `"artist"`, `"wrong"`, `"skipped"`).
-  - [ ] `ResultModal.tsx`: End-of-round summary showing the revealed track, 30s preview player, external Deezer/Apple Music link, per-genre streak/distribution stats, "Share" button (copies emoji grid to clipboard), and "Next" button (in Infinite Mode).
-- [ ] **6.4 App Router Pages (`src/app/`)**
-  - [ ] `src/app/page.tsx`: Home page rendering the genre picker directly (no marketing landing page).
-  - [ ] `src/app/daily/[genre]/page.tsx`: Daily challenge page validating the genre server-side and mounting the Daily game board.
-  - [ ] `src/app/play/[genre]/page.tsx`: Infinite practice page validating the genre server-side and mounting the Infinite game board.
+- [x] **6.1 Shared UI Primitives (`src/components/ui/`)**
+  - [x] Build lightweight accessible primitives (buttons, modal dialog with `Esc` close and focus trap, status badges) with visible focus rings and `prefers-reduced-motion` support.
+- [x] **6.2 Genre Picker & Navigation (`src/components/genre/`)**
+  - [x] `GenrePicker.tsx`: Browse root genres, subgenres, and micro-genres with track counts and Daily eligibility indicators.
+  - [x] `SubgenreDrawer.tsx`: Drill down into subgenres/micro-genres and launch either Daily Mode (`/daily/[genre]`) or Infinite Mode (`/play/[genre]`).
+- [x] **6.3 Core Game Board Components (`src/components/game/`)**
+  - [x] `SnippetPlayer.tsx`: Progress bar segmented by `1s / 2s / 4s / 7s / 11s / 16s`, Play/Stop toggle (`Space` shortcut when input unfocused), loading indicator, and error/retry state.
+  - [x] `GuessInput.tsx`: WAI-ARIA combobox powered by Fuse.js over the active channel's catalog, supporting arrow-key navigation, `Enter` to submit, empty search state, and a "Skip" button.
+  - [x] `GuessList.tsx`: 6 attempt rows displaying submitted song/artist guesses and accessible feedback indicators (color + icon/label + `aria-label` for `"correct"`, `"artist"`, `"wrong"`, `"skipped"`).
+  - [x] `ResultModal.tsx`: End-of-round summary showing the revealed track, 30s preview player, external Deezer/Apple Music link, per-genre streak/distribution stats, "Share" button (copies emoji grid to clipboard), and "Next" button (in Infinite Mode).
+- [x] **6.4 App Router Pages (`src/app/`)**
+  - [x] `src/app/page.tsx`: Home page rendering the genre picker directly (no marketing landing page).
+  - [x] `src/app/daily/[genre]/page.tsx`: Daily challenge page validating the genre server-side and mounting the Daily game board.
+  - [x] `src/app/play/[genre]/page.tsx`: Infinite practice page validating the genre server-side and mounting the Infinite game board.
 
 ---
 
 ## Phase 7: End-to-End Verification & MVP Sign-Off (`v1.0`)
 
-- [ ] **7.1 Verification Suite**
-  - [ ] `npm run typecheck` passes with zero errors.
-  - [ ] `npm run lint` passes with zero warnings or errors.
-  - [ ] `npm run test` passes all unit and catalog integrity suites.
-  - [ ] `npm run build` succeeds for production.
-- [ ] **7.2 Anti-Spoiler, Accessibility & Mobile Audit**
-  - [ ] Confirm Daily Mode network payloads, HTML, and RSC payloads never include the answer before round completion.
-  - [ ] Verify keyboard-only playability (`Space`, `Enter`, `Esc`, arrow keys) and screen-reader labels.
-  - [ ] Verify layout and controls at 360px mobile viewport width.
-  - [ ] Update completed roadmap checkboxes in [README.md](./README.md).
+- [x] **7.1 Verification Suite**
+  - [x] `npm run typecheck` passes with zero errors.
+  - [x] `npm run lint` passes with zero warnings or errors.
+  - [x] `npm run test` passes all unit and catalog integrity suites.
+  - [x] `npm run build` succeeds for production.
+- [x] **7.2 Anti-Spoiler, Accessibility & Mobile Audit**
+  - [x] Confirm Daily Mode network payloads, HTML, and RSC payloads never include the answer before round completion.
+  - [x] Verify keyboard-only playability (`Space`, `Enter`, `Esc`, arrow keys) and screen-reader labels.
+  - [x] Verify layout and controls at 360px mobile viewport width.
+  - [x] Update completed roadmap checkboxes in [README.md](./README.md).

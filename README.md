@@ -420,10 +420,10 @@ Contributions are welcome, especially **genre & subgenre track curation**! Addin
 - [x] Deezer / iTunes preview resolver endpoint (`/api/audio/[trackId]`)
 
 ### v1.0: MVP 🎯
-- [ ] **Classic Snippet Mode** (`1s / 2s / 4s / 7s / 11s / 16s`)
-- [ ] **Fuse.js** autocomplete with artist/song feedback (🟩 / 🟨 / 🟥 / ⬜)
-- [ ] **Daily Mode** & **Infinite Mode** across launch genres and subgenres
-- [ ] **`localStorage` stats & streaks** + shareable emoji grid
+- [x] **Classic Snippet Mode** (`1s / 2s / 4s / 7s / 11s / 16s`)
+- [x] **Fuse.js** autocomplete with artist/song feedback (🟩 / 🟨 / 🟥 / ⬜)
+- [x] **Daily Mode** & **Infinite Mode** across launch genres and subgenres
+- [x] **`localStorage` stats & streaks** + shareable emoji grid
 
 ### v1.5: Polish & Expansion
 - [ ] Expand catalog to 50+ micro-genres via community PRs
