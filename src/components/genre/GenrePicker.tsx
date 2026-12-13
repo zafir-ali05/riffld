@@ -1,18 +1,14 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { Check, X } from "lucide-react";
+import { useEffect, useRef, useState, type JSX } from "react";
 import type { GameMode } from "@/hooks/useGameState";
-import {
-  getBrowserLocalStorage,
-  loadDailyProgress,
-} from "@/hooks/useLocalStats";
+import { getBrowserLocalStorage, loadDailyProgress } from "@/hooks/useLocalStats";
+import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
+import { getStaggerDelayMs } from "@/lib/motion";
 import { getUtcDateString } from "@/lib/share";
 import type { DailyRoundProgress } from "@/types/catalog";
-import {
-  SubgenreDrawer,
-  type RootChannelItem,
-} from "@/components/genre/SubgenreDrawer";
+import { Crate, type CrateSticker } from "@/components/genre/Crate";
+import { SubgenreDrawer, type RootChannelItem } from "@/components/genre/SubgenreDrawer";
 
 export interface GenrePickerProps {
   rootGenres: readonly RootChannelItem[];
@@ -21,28 +17,24 @@ export interface GenrePickerProps {
   initialRootId?: string;
 }
 
+function collectChannelIds(root: RootChannelItem): string[] {
+  const ids = [root.id];
+  for (const sub of root.subgenres) {
+    ids.push(sub.id);
+    for (const micro of sub.microGenres) {
+      ids.push(micro.id);
+    }
+  }
+  return ids;
+}
+
 function getRootProgressSummary(
   root: RootChannelItem,
   progressByChannel: Readonly<Record<string, DailyRoundProgress>>,
-): { kind: "in_progress"; attempt: number } | { kind: "won" } | { kind: "lost" } | null {
-  const candidates: DailyRoundProgress[] = [];
-  const rootProgress = progressByChannel[root.id];
-  if (rootProgress !== undefined) {
-    candidates.push(rootProgress);
-  }
-
-  for (const sub of root.subgenres) {
-    const subProgress = progressByChannel[sub.id];
-    if (subProgress !== undefined) {
-      candidates.push(subProgress);
-    }
-    for (const micro of sub.microGenres) {
-      const microProgress = progressByChannel[micro.id];
-      if (microProgress !== undefined) {
-        candidates.push(microProgress);
-      }
-    }
-  }
+): CrateSticker {
+  const candidates = collectChannelIds(root)
+    .map((id) => progressByChannel[id])
+    .filter((item): item is DailyRoundProgress => item !== undefined);
 
   const inProgress = candidates.find(
     (item) => item.status === "playing" && item.guesses.length > 0,
@@ -50,159 +42,156 @@ function getRootProgressSummary(
   if (inProgress !== undefined) {
     return { kind: "in_progress", attempt: inProgress.attempt + 1 };
   }
-
   if (candidates.some((item) => item.status === "won")) {
     return { kind: "won" };
   }
-
   if (candidates.some((item) => item.status === "lost")) {
     return { kind: "lost" };
   }
-
   return null;
 }
 
 export function GenrePicker({
   rootGenres,
-  totalMicroGenres,
+  totalMicroGenres: _totalMicroGenres,
   totalTracks,
   initialRootId,
-}: GenrePickerProps) {
-  const defaultRootId =
-    initialRootId !== undefined &&
-    rootGenres.some((item) => item.id === initialRootId)
+}: GenrePickerProps): JSX.Element | null {
+  const validInitialRootId =
+    initialRootId !== undefined && rootGenres.some((item) => item.id === initialRootId)
       ? initialRootId
-      : (rootGenres[0]?.id ?? "");
+      : null;
 
-  const [selectedRootId, setSelectedRootId] = useState<string>(defaultRootId);
+  const [openRootId, setOpenRootId] = useState<string | null>(validInitialRootId);
+  const [syncedInitialRootId, setSyncedInitialRootId] = useState<string | null>(
+    validInitialRootId,
+  );
   const [mode, setMode] = useState<GameMode>("daily");
   const [progressByChannel, setProgressByChannel] = useState<
     Record<string, DailyRoundProgress>
   >({});
+
+  if (validInitialRootId !== syncedInitialRootId) {
+    setSyncedInitialRootId(validInitialRootId);
+    setOpenRootId(validInitialRootId);
+  }
+
+  const browserRef = useRef<HTMLDivElement | null>(null);
+  const shouldFocusBrowserRef = useRef(false);
+  const prefersReducedMotion = usePrefersReducedMotion();
 
   useEffect(() => {
     const storage = getBrowserLocalStorage();
     if (storage === null) {
       return;
     }
-
     const today = getUtcDateString();
     const nextMap: Record<string, DailyRoundProgress> = {};
-
     for (const root of rootGenres) {
-      const rootSaved = loadDailyProgress(root.id, today, storage);
-      if (rootSaved !== null) {
-        nextMap[root.id] = rootSaved;
-      }
-
-      for (const sub of root.subgenres) {
-        const subSaved = loadDailyProgress(sub.id, today, storage);
-        if (subSaved !== null) {
-          nextMap[sub.id] = subSaved;
-        }
-
-        for (const micro of sub.microGenres) {
-          const microSaved = loadDailyProgress(micro.id, today, storage);
-          if (microSaved !== null) {
-            nextMap[micro.id] = microSaved;
-          }
+      for (const id of collectChannelIds(root)) {
+        const saved = loadDailyProgress(id, today, storage);
+        if (saved !== null) {
+          nextMap[id] = saved;
         }
       }
     }
-
     setProgressByChannel(nextMap);
   }, [rootGenres]);
 
-  const activeRoot =
-    rootGenres.find((item) => item.id === selectedRootId) ?? rootGenres[0];
+  useEffect(() => {
+    if (openRootId === null || !shouldFocusBrowserRef.current) {
+      return;
+    }
+    shouldFocusBrowserRef.current = false;
 
-  if (activeRoot === undefined) {
+    const browserEl = browserRef.current;
+    if (browserEl === null) {
+      return;
+    }
+
+    const heading = browserEl.querySelector("h2");
+    if (heading instanceof HTMLElement) {
+      if (!heading.hasAttribute("tabindex")) {
+        heading.tabIndex = -1;
+      }
+      heading.focus({ preventScroll: true });
+    } else {
+      browserEl.focus({ preventScroll: true });
+    }
+
+    browserEl.scrollIntoView({
+      block: "nearest",
+      behavior: prefersReducedMotion ? "auto" : "smooth",
+    });
+  }, [openRootId, prefersReducedMotion]);
+
+  if (rootGenres.length === 0) {
     return null;
   }
 
+  const activeRoot =
+    openRootId !== null ? rootGenres.find((item) => item.id === openRootId) : undefined;
+  const hasOpenCrate = activeRoot !== undefined;
+
+  const handleToggleCrate = (rootId: string): void => {
+    if (openRootId === rootId) {
+      shouldFocusBrowserRef.current = false;
+      setOpenRootId(null);
+      return;
+    }
+    shouldFocusBrowserRef.current = true;
+    setOpenRootId(rootId);
+  };
+
   return (
-    <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[340px_1fr]">
-      <div>
-        <div className="rounded-2xl border border-zinc-800 bg-zinc-950 p-4">
-          <div className="flex items-center justify-between font-mono text-xs text-zinc-400">
-            <span>bank a / genres</span>
-            <span>{rootGenres.length} genres</span>
-          </div>
-          <h1 className="mt-2.5 font-mono text-xl text-zinc-100">
-            Pick a channel
-          </h1>
-          <p className="mt-1.5 font-mono text-xs text-zinc-400">
-            {totalMicroGenres} micro-genres / {totalTracks.toLocaleString()} tracks
-          </p>
-        </div>
-
-        <div className="mt-5 mb-2.5 font-mono text-xs text-zinc-400">
-          genres
-        </div>
-
-        <div
-          role="listbox"
-          aria-label="Root genres"
-          className="grid grid-cols-2 gap-3"
-        >
-          {rootGenres.map((root) => {
-            const isSelected = root.id === activeRoot.id;
-            const summary = getRootProgressSummary(root, progressByChannel);
-
-            return (
-              <button
-                key={root.id}
-                type="button"
-                role="option"
-                aria-selected={isSelected}
-                onClick={() => setSelectedRootId(root.id)}
-                className={`flex flex-col justify-between rounded-xl p-3.5 text-left motion-safe:transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500 ${
-                  isSelected
-                    ? "border-2 border-orange-500 bg-zinc-800/80"
-                    : "border border-zinc-800 bg-zinc-800/45 hover:border-zinc-700 hover:bg-zinc-800/75"
-                }`}
-              >
-                <div className="flex w-full items-center justify-between gap-1 font-mono text-xs">
-                  <span className="text-zinc-400">{root.indexLabel}</span>
-
-                  {summary?.kind === "in_progress" && (
-                    <span className="text-orange-500">
-                      try {summary.attempt}/6
-                    </span>
-                  )}
-                  {summary?.kind === "won" && (
-                    <span className="inline-flex items-center gap-0.5 text-emerald-400">
-                      <Check className="h-3 w-3" aria-hidden="true" />
-                      done
-                    </span>
-                  )}
-                  {summary?.kind === "lost" && (
-                    <span className="inline-flex items-center gap-0.5 text-red-400">
-                      <X className="h-3 w-3" aria-hidden="true" />
-                      done
-                    </span>
-                  )}
-                </div>
-
-                <div className="mt-3 text-sm font-semibold text-zinc-100">
-                  {root.name}
-                </div>
-
-                <div className="mt-2 font-mono text-xs text-zinc-400">
-                  {root.trackCount} tracks / {root.microGenreCount}
-                </div>
-              </button>
-            );
-          })}
-        </div>
+    <div className="space-y-5">
+      <div className="flex items-baseline justify-between gap-4">
+        <h1 className="sr-only">Record crates</h1>
+        <p className="font-mono text-sm font-bold tracking-wide text-paper">
+          {rootGenres.length} {rootGenres.length === 1 ? "crate" : "crates"},{" "}
+          {totalTracks.toLocaleString()} {totalTracks === 1 ? "record" : "records"}
+        </p>
       </div>
 
-      <SubgenreDrawer
-        rootGenre={activeRoot}
-        mode={mode}
-        onModeChange={setMode}
-        progressByChannel={progressByChannel}
-      />
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+        {rootGenres.map((root, index) => {
+          const isOpen = activeRoot?.id === root.id;
+          const sticker = getRootProgressSummary(root, progressByChannel);
+          const delayMs = getStaggerDelayMs(index, 60, 420);
+
+          return (
+            <div
+              key={root.id}
+              style={{ animationDelay: `${delayMs}ms` }}
+              className={`animate-rise-in ${isOpen ? "relative z-10" : ""}`}
+            >
+              <div
+                className={`h-full transition-opacity duration-(--duration-standard) ease-groove ${
+                  hasOpenCrate && !isOpen ? "opacity-70" : "opacity-100"
+                }`}
+              >
+                <Crate
+                  root={root}
+                  sticker={sticker}
+                  isOpen={isOpen}
+                  onOpen={() => handleToggleCrate(root.id)}
+                />
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {activeRoot !== undefined ? (
+        <div id="crate-browser" ref={browserRef} tabIndex={-1} className="focus:outline-none">
+          <SubgenreDrawer
+            rootGenre={activeRoot}
+            mode={mode}
+            onModeChange={setMode}
+            progressByChannel={progressByChannel}
+          />
+        </div>
+      ) : null}
     </div>
   );
 }
