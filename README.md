@@ -356,27 +356,31 @@ riffld/
 │   └── catalog.ts               # CLI helper to fetch Deezer/iTunes tracks into JSON
 ├── src/
 │   ├── app/                     # Next.js App Router
-│   │   ├── page.tsx             # Home / Genre picker
+│   │   ├── page.tsx             # Home / Crate wall genre picker
 │   │   ├── daily/[genre]/       # Daily challenge for a genre channel
 │   │   ├── play/[genre]/        # Infinite practice mode for a genre channel
+│   │   ├── not-found.tsx        # Record not found fallback page
 │   │   └── api/
 │   │       ├── audio/[trackId]/ # Resolves fresh 30s preview URL from Deezer/iTunes
 │   │       └── daily/[genre]/   # Returns today's puzzle metadata & validates guesses
 │   ├── components/
-│   │   ├── game/                # SnippetPlayer, GuessInput, GuessList, ResultModal
-│   │   ├── genre/               # GenrePicker, SubgenreDrawer
-│   │   └── ui/                  # Shared UI primitives
+│   │   ├── game/                # GameBoard, Turntable, SnippetPlayer, GuessInput, GuessList, RecordSleeve, RoundFinale, ResultModal, ShareReceipt
+│   │   ├── genre/               # GenrePicker, Crate, SubgenreDrawer, ChannelLinks
+│   │   └── ui/                  # TopNav, MemberCard, LinerNotes, CollectionShelf, FeedbackBadge, Modal, TransitionLink
 │   ├── data/
 │   │   ├── genres/              # 🧬 Genre taxonomy JSON files
 │   │   └── tracks/              # 🎵 Curated track catalogs per genre (.json)
-│   ├── hooks/                   # useAudioSnippet, useGameState, useLocalStats
+│   ├── hooks/                   # useAudioSnippet, useGameState, useLocalStats, usePlatterRotation, usePrefersReducedMotion, useSequence
 │   ├── lib/
 │   │   ├── server/
 │   │   │   ├── daily.ts         # Server-only deterministic daily track selector & tokens
 │   │   │   └── providers.ts     # Server-only Deezer & iTunes preview URL resolvers
 │   │   ├── catalog.ts           # Helpers to load & filter static JSON genres/tracks
 │   │   ├── feedback.ts          # Guess comparison (exact / artist match / wrong)
-│   │   └── share.ts             # UTC date, puzzle number & spoiler-free share formatter
+│   │   ├── motion.ts            # Record shop animation helpers & timings
+│   │   ├── record-shop.ts       # Turntable groove & label geometry helpers
+│   │   ├── share.ts             # UTC date, puzzle number & spoiler-free share formatter
+│   │   └── sleeve.ts            # Seeded procedural record sleeve designs
 │   └── types/                   # TypeScript interfaces (GenreNode, Track, LocalGenreStats)
 ├── tests/                       # Vitest unit tests for game logic & catalog integrity
 ├── .env.example
