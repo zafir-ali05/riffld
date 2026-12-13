@@ -106,19 +106,27 @@ export function TopNav({
   return (
     <>
       <header className="border-b-4 border-ink bg-wood-dark text-paper shadow-md">
-        <div className="mx-auto flex max-w-7xl flex-col gap-2.5 px-4 py-3 sm:px-6 md:flex-row md:items-center md:justify-between">
-          <Link
-            href="/"
-            className="inline-flex w-fit items-center gap-2.5 rounded-lg border-2 border-mustard/80 bg-vinyl px-3.5 py-1.5 shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper"
-          >
-            <span
-              aria-hidden="true"
-              className="h-3 w-3 rounded-full border-2 border-paper bg-label-red"
-            />
-            <span className="font-display text-xl tracking-tight text-paper sm:text-2xl">
-              Riffld Records
-            </span>
-          </Link>
+        <div className="mx-auto flex max-w-7xl flex-col gap-2.5 px-4 py-3 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <Link
+              href="/"
+              className="inline-flex shrink-0 items-center gap-2.5 rounded-lg border-2 border-mustard/80 bg-vinyl px-3.5 py-1.5 shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper"
+            >
+              <span
+                aria-hidden="true"
+                className="h-3 w-3 rounded-full border-2 border-paper bg-label-red"
+              />
+              <span className="font-display text-xl tracking-tight text-paper sm:text-2xl">
+                Riffld Records
+              </span>
+            </Link>
+            {activeGenreName !== undefined &&
+            activeGenreName.trim().length > 0 ? (
+              <span className="min-w-0 truncate rounded-t-md rounded-b-xs border-2 border-ink texture-kraft px-2.5 py-1 font-marker text-xs text-ink shadow-sm sm:max-w-48 sm:text-sm">
+                {activeGenreName}
+              </span>
+            ) : null}
+          </div>
 
           <div className="flex items-center justify-between gap-2 sm:gap-3">
             <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 rounded-lg border-2 border-kraft-dark bg-vinyl px-2.5 py-1.5 font-mono text-[11px] text-paper shadow-inner sm:px-3 sm:text-xs">

@@ -56,11 +56,14 @@
   }
 
   @keyframes paper-in {
-    from {
+    0% {
       opacity: 0;
       transform: translateY(24px) rotate(-1.5deg);
     }
-    to {
+    30% {
+      opacity: 1;
+    }
+    100% {
       opacity: 1;
       transform: translateY(0) rotate(0deg);
     }

@@ -72,7 +72,7 @@ export function CollectionShelf(): JSX.Element {
         <div
           role="region"
           aria-label="Finished daily records"
-          className="flex items-end gap-1.5 overflow-x-auto pt-5"
+          className="flex items-end gap-1.5 overflow-x-auto px-1 pt-5"
         >
           {entries.map((entry, index) => {
             const key = getEntryKey(entry);
