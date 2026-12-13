@@ -208,6 +208,18 @@
   mask-repeat: repeat-x, repeat-x, no-repeat;
 }
 
+@utility torn-edges {
+  mask-image:
+    linear-gradient(135deg, transparent 50%, black 50%),
+    linear-gradient(225deg, transparent 50%, black 50%),
+    linear-gradient(45deg, transparent 50%, black 50%),
+    linear-gradient(315deg, transparent 50%, black 50%),
+    linear-gradient(black, black);
+  mask-position: top left, top left, bottom left, bottom left, 0 8px;
+  mask-size: 16px 16px, 16px 16px, 16px 16px, 16px 16px, 100% calc(100% - 16px);
+  mask-repeat: repeat-x, repeat-x, repeat-x, repeat-x, no-repeat;
+}
+
 @utility sleeve-tilt-forward {
   transform: perspective(800px) rotateX(8deg) translateY(-4px);
   transition:

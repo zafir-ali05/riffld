@@ -3,16 +3,13 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useAudioSnippet } from "@/hooks/useAudioSnippet";
-import {
-  useGameState,
-  type UseGameStateOptions,
-} from "@/hooks/useGameState";
+import { useGameState, type UseGameStateOptions } from "@/hooks/useGameState";
 import { getPuzzleNumber } from "@/lib/share";
 import type { DailyPuzzleResponse, Track } from "@/types/catalog";
-import { Kbd } from "@/components/ui/FeedbackBadge";
 import { GuessInput } from "@/components/game/GuessInput";
 import { GuessList } from "@/components/game/GuessList";
 import { ResultModal } from "@/components/game/ResultModal";
+import { RoundFooter } from "@/components/game/RoundFooter";
 import { SnippetPlayer } from "@/components/game/SnippetPlayer";
 
 export interface ChannelBreadcrumb {
@@ -25,31 +22,29 @@ export interface ChannelBreadcrumb {
 }
 
 export type GameBoardProps =
-  | {
-      mode: "daily";
-      breadcrumb: ChannelBreadcrumb;
-      initialPuzzle: DailyPuzzleResponse;
-    }
-  | {
-      mode: "infinite";
-      breadcrumb: ChannelBreadcrumb;
-      tracks: readonly Track[];
-    };
+  | { mode: "daily"; breadcrumb: ChannelBreadcrumb; initialPuzzle: DailyPuzzleResponse }
+  | { mode: "infinite"; breadcrumb: ChannelBreadcrumb; tracks: readonly Track[] };
+
+function getTrailSegments(breadcrumb: ChannelBreadcrumb): string[] {
+  const segments: string[] = [];
+  const rootLower = breadcrumb.rootName.toLowerCase();
+  const subLower = breadcrumb.subgenreName?.toLowerCase();
+  if (breadcrumb.subgenreName !== undefined && subLower !== rootLower) {
+    segments.push(breadcrumb.subgenreName);
+  }
+  const chanLower = breadcrumb.channelName.toLowerCase();
+  if (chanLower !== rootLower && chanLower !== subLower) {
+    segments.push(breadcrumb.channelName);
+  }
+  return segments;
+}
 
 export function GameBoard(props: GameBoardProps) {
   const { breadcrumb } = props;
   const gameOptions: UseGameStateOptions =
     props.mode === "daily"
-      ? {
-          mode: "daily",
-          genreId: breadcrumb.channelId,
-          initialPuzzle: props.initialPuzzle,
-        }
-      : {
-          mode: "infinite",
-          genreId: breadcrumb.channelId,
-          tracks: props.tracks,
-        };
+      ? { mode: "daily", genreId: breadcrumb.channelId, initialPuzzle: props.initialPuzzle }
+      : { mode: "infinite", genreId: breadcrumb.channelId, tracks: props.tracks };
 
   const game = useGameState(gameOptions);
   const audio = useAudioSnippet({
@@ -72,90 +67,62 @@ export function GameBoard(props: GameBoardProps) {
     }
   }, [isRoundFinished, game.audioTargetId]);
 
-  const handleGuess = async (trackId: string): Promise<void> => {
+  const runTurnAction = async (action: () => Promise<unknown>): Promise<void> => {
     if (isSubmitting || game.status !== "playing") {
       return;
     }
     audio.stop();
     setIsSubmitting(true);
     try {
-      await game.submitGuess(trackId);
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
-  const handleSkip = async (): Promise<void> => {
-    if (isSubmitting || game.status !== "playing") {
-      return;
-    }
-    audio.stop();
-    setIsSubmitting(true);
-    try {
-      await game.skipAttempt();
+      await action();
     } finally {
       setIsSubmitting(false);
     }
   };
 
   const guessedIds = new Set(
-    game.guesses
-      .filter((item) => item.feedback !== "skipped")
-      .map((item) => item.trackId),
+    game.guesses.filter((item) => item.feedback !== "skipped").map((item) => item.trackId),
   );
   const lastGuess = game.guesses[game.guesses.length - 1];
   const resolvedPuzzleNumber = game.puzzleNumber ?? getPuzzleNumber();
   const displayAttempt = Math.min(game.attempt + 1, 6);
-
-  const trailSegments: string[] = [];
-  if (
-    breadcrumb.subgenreName !== undefined &&
-    breadcrumb.subgenreName.toLowerCase() !== breadcrumb.rootName.toLowerCase()
-  ) {
-    trailSegments.push(breadcrumb.subgenreName.toLowerCase());
-  }
-  if (
-    breadcrumb.channelName.toLowerCase() !== breadcrumb.rootName.toLowerCase() &&
-    breadcrumb.channelName.toLowerCase() !==
-      breadcrumb.subgenreName?.toLowerCase()
-  ) {
-    trailSegments.push(breadcrumb.channelName.toLowerCase());
-  }
+  const trailSegments = getTrailSegments(breadcrumb);
 
   return (
     <div>
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-zinc-400">
+        <nav aria-label="Crate path" className="flex flex-wrap items-center gap-2.5">
           <Link
             href={`/?genre=${encodeURIComponent(breadcrumb.rootId)}`}
-            className="rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-1.5 font-sans text-xs font-medium text-zinc-200 hover:bg-zinc-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500"
+            className="pressable inline-flex items-center rounded-t-lg rounded-b-xs border-2 border-ink texture-kraft px-3 py-1.5 font-label text-xs font-bold uppercase tracking-wider text-ink hover:bg-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper"
           >
             {breadcrumb.rootName}
           </Link>
           {trailSegments.length > 0 && (
-            <span>/ {trailSegments.join(" / ")}</span>
+            <span className="font-marker text-sm text-paper/95">
+              / {trailSegments.join(" / ")}
+            </span>
           )}
-        </div>
+        </nav>
 
-        <div className="font-mono text-xs text-zinc-400">
+        <div className="rounded-lg border-2 border-kraft-dark bg-vinyl px-3 py-1.5 font-mono text-xs text-paper shadow-inner">
           {props.mode === "daily"
-            ? `daily #${resolvedPuzzleNumber} / try ${displayAttempt} of 6`
-            : `infinite / try ${displayAttempt} of 6`}
+            ? `Drop #${resolvedPuzzleNumber}, try ${displayAttempt} of 6`
+            : `Practice, try ${displayAttempt} of 6`}
         </div>
       </div>
 
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[1fr_380px]">
         <section
           aria-label="Audio sampler deck"
-          className="rounded-2xl border border-zinc-800/80 bg-zinc-900/50 p-5 sm:p-6"
+          className="rounded-2xl border-2 border-ink texture-wood p-4 text-paper shadow-2xl ring-1 ring-kraft/35 sm:p-6"
         >
           <div className="mb-4 flex items-baseline justify-between gap-3">
-            <h1 className="text-2xl font-bold tracking-tight text-zinc-100 sm:text-3xl">
+            <h1 className="font-display text-2xl tracking-tight text-paper sm:text-3xl">
               {breadcrumb.channelName}
             </h1>
-            <span className="font-mono text-xs text-zinc-400">
-              mpr-6 /{" "}
-              {props.mode === "daily" ? `pgm ${resolvedPuzzleNumber}` : "inf"}
+            <span className="shrink-0 font-mono text-xs font-bold text-mustard">
+              {props.mode === "daily" ? `Drop #${resolvedPuzzleNumber}` : "Practice"}
             </span>
           </div>
 
@@ -167,55 +134,19 @@ export function GameBoard(props: GameBoardProps) {
             durationMs={audio.durationMs}
             lastGuess={lastGuess}
             isSubmitting={isSubmitting}
-            onToggle={() => {
-              void audio.toggle();
-            }}
-            onRetry={() => {
-              void audio.retry();
-            }}
-            onSkip={() => {
-              void handleSkip();
-            }}
+            onToggle={() => void audio.toggle()}
+            onRetry={() => void audio.retry()}
+            onSkip={() => void runTurnAction(() => game.skipAttempt())}
           />
-
-          {isRoundFinished && isResultModalDismissed && (
-            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-zinc-800 bg-zinc-950 p-3.5">
-              <span className="font-mono text-xs text-zinc-300">
-                {game.status === "won"
-                  ? `Got it in ${game.guesses.length}!`
-                  : "Out of tries"}
-              </span>
-              <div className="flex items-center gap-2">
-                {props.mode === "infinite" && (
-                  <button
-                    type="button"
-                    onClick={() => game.nextRound()}
-                    className="rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-1.5 text-xs font-semibold text-zinc-100 hover:bg-zinc-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500"
-                  >
-                    Next
-                  </button>
-                )}
-                <button
-                  type="button"
-                  onClick={() => setIsResultModalDismissed(false)}
-                  className="rounded-lg bg-orange-500 px-3.5 py-1.5 text-xs font-semibold text-zinc-950 hover:bg-orange-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500"
-                >
-                  Results
-                </button>
-              </div>
-            </div>
-          )}
         </section>
 
-        <div className="space-y-4">
+        <div className="min-w-0 space-y-4">
           <GuessInput
             tracks={game.tracks}
             guessedTrackIds={guessedIds}
             channelName={breadcrumb.channelName}
             disabled={game.status !== "playing" || isSubmitting}
-            onSubmitGuess={(trackId) => {
-              void handleGuess(trackId);
-            }}
+            onSubmitGuess={(trackId) => void runTurnAction(() => game.submitGuess(trackId))}
             onOpenChange={setIsDropdownOpen}
           />
 
@@ -224,26 +155,19 @@ export function GameBoard(props: GameBoardProps) {
               guesses={game.guesses}
               attempt={game.attempt}
               status={game.status}
+              channelName={breadcrumb.channelName}
             />
           )}
 
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-1 font-mono text-xs text-zinc-400">
-            <span className="flex items-center gap-1.5">
-              <Kbd>space</Kbd>{" "}
-              {audio.status === "error" ? "retry" : "play"}
-            </span>
-            <span className="flex items-center gap-1.5">
-              <Kbd>enter</Kbd> guess
-            </span>
-            {audio.status !== "error" && (
-              <span className="flex items-center gap-1.5">
-                <Kbd>up</Kbd> <Kbd>dn</Kbd> pick
-              </span>
-            )}
-            <span className="flex items-center gap-1.5">
-              <Kbd>esc</Kbd> close
-            </span>
-          </div>
+          <RoundFooter
+            status={game.status}
+            guessCount={game.guesses.length}
+            mode={props.mode}
+            audioStatus={audio.status}
+            isResultModalDismissed={isResultModalDismissed}
+            onShowResults={() => setIsResultModalDismissed(false)}
+            onNextRound={() => game.nextRound()}
+          />
         </div>
       </div>
 

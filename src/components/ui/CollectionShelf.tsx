@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type JSX } from "react";
 import { Check, X } from "lucide-react";
+import { RecordSleeve } from "@/components/game/RecordSleeve";
 import { Stamp } from "@/components/ui/FeedbackBadge";
 import {
   loadRecordCollection,
@@ -132,26 +133,14 @@ export function CollectionShelf(): JSX.Element {
 
       {selectedEntry !== undefined && selectedDesign !== undefined ? (
         <div className="flex flex-col gap-4 rounded-xl border border-ink/25 bg-paper-dark/60 p-3.5 sm:flex-row sm:items-center">
-          <div
-            className={`flex h-28 w-28 shrink-0 flex-col justify-between rounded-lg border-2 border-ink p-2.5 shadow-sm sm:h-32 sm:w-32 ${PALETTE_BG_CLASS[selectedDesign.palette.background]} ${PALETTE_INK_CLASS[selectedDesign.palette.ink]}`}
-          >
-            <div className="flex items-center justify-between gap-1">
-              <span
-                aria-hidden="true"
-                className={`h-2 w-6 rounded-xs ${PALETTE_ACCENT_BG_CLASS[selectedDesign.palette.accent]}`}
-              />
-              <span className="font-mono text-[10px] font-bold tracking-wider">
-                {selectedDesign.catalogNumber}
-              </span>
-            </div>
-            <div>
-              <div className="line-clamp-2 font-display text-xs leading-tight">
-                {selectedEntry.answer.title}
-              </div>
-              <div className="mt-0.5 truncate font-label text-[11px] opacity-90">
-                {selectedEntry.answer.artist}
-              </div>
-            </div>
+          <div className="shrink-0">
+            <RecordSleeve
+              key={`${selectedEntry.genreId}:${selectedEntry.date}:${selectedEntry.answer.id}`}
+              title={selectedEntry.answer.title}
+              artist={selectedEntry.answer.artist}
+              design={selectedDesign}
+              size="sm"
+            />
           </div>
 
           <div className="min-w-0 flex-1 space-y-1.5">

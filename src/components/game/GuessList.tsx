@@ -12,6 +12,7 @@ export interface GuessListProps {
   guesses: readonly GuessRecord[];
   attempt: number;
   status: RoundStatus;
+  channelName?: string;
 }
 
 const ATTEMPT_SLOTS = Array.from({ length: MAX_ATTEMPTS }, (_, idx) => idx);
@@ -20,6 +21,7 @@ export function GuessList({
   guesses,
   attempt,
   status,
+  channelName,
 }: GuessListProps): JSX.Element {
   return (
     <section
@@ -27,15 +29,15 @@ export function GuessList({
       className="rounded-xl border-2 border-ink texture-paper p-4 text-ink shadow-md sm:p-5"
     >
       <div className="flex items-baseline justify-between gap-2 border-b-2 border-ink pb-2.5">
-        <div className="flex items-baseline gap-2.5">
-          <h2 className="font-display text-lg tracking-tight text-ink">
+        <div className="flex min-w-0 items-baseline gap-2.5">
+          <h2 className="shrink-0 font-display text-lg tracking-tight text-ink">
             Tracklist
           </h2>
-          <span className="font-marker text-sm text-ink-muted">
-            Side A / B
+          <span className="truncate font-marker text-sm text-ink-muted">
+            {channelName ?? "Side A / B"}
           </span>
         </div>
-        <span className="font-mono text-xs font-bold text-ink-muted">
+        <span className="shrink-0 font-mono text-xs font-bold text-ink-muted">
           {guesses.length} / {MAX_ATTEMPTS}
         </span>
       </div>

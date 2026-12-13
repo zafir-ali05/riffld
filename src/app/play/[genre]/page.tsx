@@ -57,7 +57,7 @@ export default async function PlayGenrePage({ params }: PlayGenrePageProps) {
   };
 
   return (
-    <div className="min-h-screen bg-zinc-950 text-zinc-100">
+    <div className="min-h-screen">
       <TopNav
         activeGenreId={channelNode.id}
         activeGenreName={channelNode.name}
