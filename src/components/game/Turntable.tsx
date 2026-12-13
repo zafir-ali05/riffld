@@ -66,7 +66,7 @@ export function Turntable({
       <div className="relative h-full w-full">
         <svg
           viewBox={`0 0 ${PLATTER_SIZE} ${PLATTER_SIZE}`}
-          className="absolute top-[10%] left-[2%] h-4/5 w-4/5 overflow-visible"
+          className="view-transition-record absolute top-[10%] left-[2%] h-4/5 w-4/5 overflow-visible"
         >
           <defs>
             <radialGradient id={sheenId} gradientUnits="userSpaceOnUse" cx={PLATTER_CENTER} cy={PLATTER_CENTER} r={96}>

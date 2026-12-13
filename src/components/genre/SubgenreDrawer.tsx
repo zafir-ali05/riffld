@@ -139,7 +139,7 @@ export function SubgenreDrawer({ rootGenre, progressByChannel, onClose }: Subgen
                           onClick={() => setSelectedSubId(sub.id)}
                           onKeyDown={(event) => handleSleeveKeyDown(event, index)}
                           className={`flex h-36 w-36 flex-col justify-between rounded-lg border-2 border-ink p-3 text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink sm:h-40 sm:w-40 ${PALETTE_BG[design.palette.background]} ${PALETTE_INK[design.palette.ink]} ${
-                            isSelected ? "sleeve-tilt-forward ring-2 ring-mustard shadow-xl" : "sleeve-tilt-back shadow-md"
+                            isSelected ? "view-transition-record sleeve-tilt-forward ring-2 ring-mustard shadow-xl" : "sleeve-tilt-back shadow-md"
                           }`}
                         >
                           <div className="flex w-full items-center justify-between gap-1">

@@ -240,11 +240,48 @@
   }
 }
 
+@utility view-transition-record {
+  view-transition-name: active-record;
+}
+
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--duration-slow);
+  animation-timing-function: var(--ease-groove);
+}
+
+::view-transition-group(active-record) {
+  animation-duration: var(--duration-slow);
+  animation-timing-function: var(--ease-groove);
+}
+
+::view-transition-old(active-record),
+::view-transition-new(active-record) {
+  animation-duration: var(--duration-slow);
+  animation-timing-function: var(--ease-groove);
+}
+
 @media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+
   *,
   *::before,
   *::after {
     animation: none !important;
+    transition: none !important;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+    animation-duration: 0ms !important;
     transition: none !important;
   }
 }

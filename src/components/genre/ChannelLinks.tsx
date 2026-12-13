@@ -1,6 +1,6 @@
 import type { JSX } from "react";
-import Link from "next/link";
 import { Check, Disc3, Infinity as InfinityIcon, Play, X } from "lucide-react";
+import { TransitionLink } from "@/components/ui/TransitionLink";
 import type { DailyRoundProgress } from "@/types/catalog";
 
 export interface ChannelLinksProps {
@@ -77,24 +77,24 @@ export function ChannelLinks({
   return (
     <div className="flex flex-wrap items-center gap-2">
       {dailyEligible ? (
-        <Link
+        <TransitionLink
           href={`/daily/${encodedId}`}
-          aria-label={`${dailyMeta.label}, ${channelName}`}
+          ariaLabel={`${dailyMeta.label}, ${channelName}`}
           className={`${LINK_BASE_CLASS} ${dailyMeta.toneClass}`}
         >
           <DailyLinkIcon icon={dailyMeta.icon} />
           <span>{dailyMeta.label}</span>
-        </Link>
+        </TransitionLink>
       ) : null}
 
-      <Link
+      <TransitionLink
         href={`/play/${encodedId}`}
-        aria-label={`Practice, ${channelName}`}
+        ariaLabel={`Practice, ${channelName}`}
         className={`${LINK_BASE_CLASS} bg-paper text-ink hover:bg-paper-dark`}
       >
         <InfinityIcon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
         <span>Practice</span>
-      </Link>
+      </TransitionLink>
     </div>
   );
 }

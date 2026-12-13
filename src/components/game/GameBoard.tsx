@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import { TransitionLink } from "@/components/ui/TransitionLink";
 import { useAudioSnippet } from "@/hooks/useAudioSnippet";
 import { useGameState, type UseGameStateOptions } from "@/hooks/useGameState";
 import { getPuzzleNumber } from "@/lib/share";
@@ -110,12 +110,12 @@ export function GameBoard(props: GameBoardProps) {
     <div>
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <nav aria-label="Crate path" className="flex flex-wrap items-center gap-2.5">
-          <Link
+          <TransitionLink
             href={`/?genre=${encodeURIComponent(breadcrumb.rootId)}`}
             className="pressable inline-flex items-center rounded-t-lg rounded-b-xs border-2 border-ink texture-kraft px-3 py-1.5 font-label text-xs font-bold uppercase tracking-wider text-ink hover:bg-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper"
           >
             {breadcrumb.rootName}
-          </Link>
+          </TransitionLink>
           {trailSegments.length > 0 && (
             <span className="font-marker text-sm text-paper/95">/ {trailSegments.join(" / ")}</span>
           )}
