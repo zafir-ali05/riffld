@@ -1,47 +1,38 @@
+import type { JSX } from "react";
 import { Check, SkipForward, User, X } from "lucide-react";
 import type { GuessFeedback } from "@/types/catalog";
 
 export interface FeedbackMeta {
-  shortLabel: string;
+  stampLabel: string;
   description: string;
   ariaLabel: string;
-  badgeClass: string;
-  padClass: string;
-  textClass: string;
+  stampClass: string;
 }
 
 const FEEDBACK_META: Record<GuessFeedback, FeedbackMeta> = {
   correct: {
-    shortLabel: "correct",
+    stampLabel: "Sold",
     description: "correct song",
     ariaLabel: "Correct song",
-    badgeClass: "bg-emerald-500 text-zinc-950",
-    padClass: "bg-emerald-500 text-zinc-950",
-    textClass: "text-emerald-400",
+    stampClass: "border-stamp-green text-stamp-green",
   },
   artist: {
-    shortLabel: "artist",
+    stampLabel: "Artist",
     description: "right artist, wrong song",
     ariaLabel: "Right artist, wrong song",
-    badgeClass: "bg-amber-400 text-zinc-950",
-    padClass: "bg-amber-400 text-zinc-950 ring-2 ring-zinc-100",
-    textClass: "text-amber-400",
+    stampClass: "border-stamp-blue text-stamp-blue",
   },
   wrong: {
-    shortLabel: "wrong",
+    stampLabel: "Nope",
     description: "wrong artist and song",
     ariaLabel: "Wrong artist and song",
-    badgeClass: "bg-red-500 text-zinc-950",
-    padClass: "bg-red-500 text-zinc-950",
-    textClass: "text-red-400",
+    stampClass: "border-stamp-red text-stamp-red",
   },
   skipped: {
-    shortLabel: "skipped",
+    stampLabel: "Skip",
     description: "skipped attempt",
     ariaLabel: "Skipped attempt",
-    badgeClass: "bg-zinc-600 text-zinc-100",
-    padClass: "bg-zinc-600 text-zinc-100",
-    textClass: "text-zinc-400",
+    stampClass: "border-ink-muted text-ink-muted",
   },
 };
 
@@ -68,33 +59,37 @@ export function FeedbackIcon({
   }
 }
 
-export function FeedbackSquareBadge({
+export function Stamp({
   feedback,
   size = "sm",
 }: {
   feedback: GuessFeedback;
-  size?: "sm" | "md";
-}) {
+  size?: "sm" | "lg";
+}): JSX.Element {
   const meta = getFeedbackMeta(feedback);
-  const dimensions = size === "md" ? "h-8 w-8 rounded-lg" : "h-6 w-6 rounded-md";
+  const sizeClass =
+    size === "lg"
+      ? "border-4 px-3 py-1 text-sm tracking-widest gap-1.5"
+      : "border-2 px-2 py-0.5 text-xs tracking-wider gap-1";
 
   return (
     <span
       role="img"
       aria-label={meta.ariaLabel}
-      className={`inline-flex shrink-0 items-center justify-center ${dimensions} ${meta.badgeClass}`}
+      className={`inline-flex shrink-0 -rotate-4 animate-stamp-land select-none items-center justify-center rounded-sm font-label font-bold uppercase leading-none ${sizeClass} ${meta.stampClass}`}
     >
       <FeedbackIcon
         feedback={feedback}
-        className={size === "md" ? "h-4 w-4" : "h-3.5 w-3.5"}
+        className={size === "lg" ? "h-4 w-4" : "h-3 w-3"}
       />
+      <span>{meta.stampLabel}</span>
     </span>
   );
 }
 
 export function Kbd({ children }: { children: string }) {
   return (
-    <kbd className="inline-flex items-center justify-center rounded border border-zinc-700 bg-zinc-900 px-1.5 py-0.5 font-mono text-[11px] leading-none text-zinc-300">
+    <kbd className="inline-flex items-center justify-center rounded-sm border border-ink/40 border-b-2 border-b-ink bg-paper px-1.5 py-0.5 font-mono text-[11px] font-semibold leading-none text-ink">
       {children}
     </kbd>
   );

@@ -5,8 +5,8 @@ import {
 } from "@/types/catalog";
 import {
   FeedbackIcon,
-  FeedbackSquareBadge,
   getFeedbackMeta,
+  Stamp,
 } from "@/components/ui/FeedbackBadge";
 
 export interface GuessListProps {
@@ -35,14 +35,14 @@ export function AttemptPads({ guesses, attempt, status }: GuessListProps) {
               key={slotIndex}
               role="listitem"
               aria-label={`Attempt ${slotIndex + 1}: ${meta.ariaLabel}`}
-              className={`flex min-h-20 flex-col justify-between rounded-xl p-3 ${meta.padClass}`}
+              className={`flex min-h-20 flex-col justify-between rounded-xl border-2 bg-paper p-3 ${meta.stampClass}`}
             >
               <div className="flex items-center justify-between font-mono text-xs font-semibold">
                 <span>{slotIndex + 1}</span>
                 <FeedbackIcon feedback={guess.feedback} className="h-3.5 w-3.5" />
               </div>
               <div className="font-mono text-xs font-medium">
-                {meta.shortLabel}
+                {meta.stampLabel}
               </div>
             </div>
           );
@@ -112,7 +112,7 @@ export function GuessList({ guesses, attempt, status }: GuessListProps) {
                 className="flex items-center justify-between gap-3 py-3 first:pt-2 last:pb-1"
               >
                 <div className="flex min-w-0 items-center gap-3">
-                  <FeedbackSquareBadge feedback={guess.feedback} />
+                  <Stamp feedback={guess.feedback} size="sm" />
                   <span
                     className={`truncate text-sm ${
                       guess.feedback === "skipped"
@@ -124,7 +124,7 @@ export function GuessList({ guesses, attempt, status }: GuessListProps) {
                   </span>
                 </div>
                 <span className="shrink-0 font-mono text-xs text-zinc-400">
-                  {meta.shortLabel}
+                  {meta.stampLabel}
                 </span>
               </li>
             );

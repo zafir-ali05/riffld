@@ -22,9 +22,9 @@ import {
   type Track,
 } from "@/types/catalog";
 import {
-  FeedbackSquareBadge,
   formatDurationClock,
   getNextUtcRolloverCountdown,
+  Stamp,
 } from "@/components/ui/FeedbackBadge";
 import { Modal } from "@/components/ui/Modal";
 
@@ -218,10 +218,10 @@ export function ResultModal({
               {SLOTS.map((idx) => {
                 const item = guesses[idx];
                 return item !== undefined ? (
-                  <FeedbackSquareBadge
+                  <Stamp
                     key={idx}
                     feedback={item.feedback}
-                    size="md"
+                    size="sm"
                   />
                 ) : (
                   <span

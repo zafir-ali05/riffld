@@ -10,10 +10,10 @@ import {
   type LocalGenreStats,
 } from "@/types/catalog";
 import {
-  FeedbackSquareBadge,
   getFeedbackMeta,
   getNextUtcRolloverCountdown,
   Kbd,
+  Stamp,
 } from "@/components/ui/FeedbackBadge";
 import { Modal } from "@/components/ui/Modal";
 
@@ -230,8 +230,8 @@ export function TopNav({
                 const meta = getFeedbackMeta(fb);
                 return (
                   <div key={fb} className="flex items-center gap-2.5 font-mono text-xs">
-                    <FeedbackSquareBadge feedback={fb} />
-                    <span className="text-zinc-200">{meta.description}</span>
+                    <Stamp feedback={fb} size="sm" />
+                    <span className="text-ink-muted">{meta.description}</span>
                   </div>
                 );
               })}

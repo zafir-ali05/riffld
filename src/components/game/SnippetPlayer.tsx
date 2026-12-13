@@ -207,7 +207,7 @@ export function SnippetPlayer({
                       : `${lastGuess.artist ?? "Unknown"} - ${lastGuess.title ?? lastGuess.trackId}`}
                   </div>
                   <div
-                    className={`mt-1 flex items-center gap-1.5 font-mono text-xs ${lastGuessMeta.textClass}`}
+                    className={`mt-1 flex items-center gap-1.5 font-mono text-xs ${lastGuessMeta.stampClass}`}
                   >
                     <FeedbackIcon
                       feedback={lastGuess.feedback}

@@ -91,7 +91,7 @@ export function Modal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/85 p-4 motion-safe:transition-opacity"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-vinyl/70 p-4 motion-safe:transition-opacity duration-(--duration-standard)"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) {
           onClose();
@@ -104,12 +104,12 @@ export function Modal({
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className={`w-full ${maxWidthClass} max-h-[90vh] overflow-y-auto rounded-2xl border border-zinc-800 bg-zinc-900 p-5 sm:p-6 text-zinc-100 shadow-2xl focus:outline-none`}
+        className={`w-full ${maxWidthClass} max-h-[90vh] overflow-y-auto rounded-b-2xl border-x border-b border-ink/20 texture-paper p-5 pt-7 text-ink shadow-2xl torn-top animate-paper-in focus:outline-none sm:p-6 sm:pt-8`}
       >
         <div className="flex items-center justify-between gap-4">
           <div
             id={titleId}
-            className="font-mono text-xs text-zinc-400 truncate"
+            className="truncate font-display text-lg text-ink"
           >
             {headerText}
           </div>
@@ -117,7 +117,7 @@ export function Modal({
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-zinc-800 bg-zinc-800/70 text-zinc-300 hover:bg-zinc-800 hover:text-zinc-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-ink/25 bg-paper-dark/70 text-ink hover:bg-paper-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
