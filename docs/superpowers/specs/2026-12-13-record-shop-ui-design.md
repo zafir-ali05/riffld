@@ -78,8 +78,9 @@ From `AGENTS.md`, restated because they shape the design:
   - The record is divided into six groove rings, outer to inner, one per snippet window. Each ring's width is proportional to the extra seconds it adds (1, 1, 2, 3, 4, 5 of 16), so the played area of the record equals the time unlocked. Real records play from the outside in, so the needle drop at the outer edge is correct.
   - Unlocked rings are drawn with a sheen; locked rings are matte and dimmed with a small lock tick.
   - The center label during play is a neutral Riffld house label (never track-seeded).
-  - The platter spins (CSS keyframe) only while `audio.status === "playing"`.
-  - The tonearm sits on its rest when idle, swings to the outer groove on play, and tracks inward with `elapsedMs`.
+  - The platter spins up smoothly over ~500ms when `audio.status === "playing"` and coasts to a stop afterward, driven by a `requestAnimationFrame` rotation hook rather than a hard-starting CSS loop.
+  - The tonearm sits on its rest when idle, lifts and swings over to the outer groove on play with a gentle settle, and tracks inward with `elapsedMs`.
+  - Unlocking a new ring sweeps a highlight around the groove like ink filling it.
   - Loading state: tonearm hovers above the record with a "Cueing" label. Error state: needle lifted and a "Skipping" sticker with a Retry button.
 - **Controls** on the plinth: a large Play / Stop key and a Skip key that shows the next unlock ("Skip +2s"). Existing keyboard shortcuts stay (Space play/stop or retry, Enter guess).
 - **Guess search** styled as a record shop index card box. Combobox behavior is unchanged; only presentation changes. Results render as index cards.
@@ -115,6 +116,24 @@ From `AGENTS.md`, restated because they shape the design:
 ### Not found
 
 - "Record not found": a warped record illustration and a "Back to crates" link.
+
+## Motion: slower, smoother, cinematic
+
+The motion personality is unhurried and tactile, like handling physical vinyl under a warm shop lamp. It uses three layers (primary object motion, secondary shadow and depth shifts, and a quiet ambient lamp glow) built with CSS transitions, keyframes, `requestAnimationFrame`, and the browser View Transitions API (with automatic fallback).
+
+- **Timing palette:** `quick` (160ms) for button presses and hover lifts; `standard` (480ms) for stamps, tooltips, and exits; `slow` (900ms) for sleeves, modals, and crate reveals; `cinematic` (1600ms) for the win and loss sequences.
+- **Easing:** one signature deceleration curve (`--ease-groove: cubic-bezier(0.22, 1, 0.36, 1)`) for most entrances, `--ease-lift` for exits, `--ease-drift` for ambient and on-screen moves, and `--ease-settle` (slight ~4% overshoot) for paper and sleeve landings.
+- **Critical path stays fast:** audio starts immediately on click or Space, button presses react in 160ms, and guess input, Space, Enter, and Esc work during any animation.
+- **Skippable sequences:** win and loss finales announce the result immediately via `aria-live` and can be skipped with any key, click, or tap.
+- **Key moments:**
+  - **Shop ambient:** a warm overhead counter lamp softly breathes over the wood background.
+  - **Crate wall and browser:** picking a crate pulls it forward and dims the others; the crate browser unfolds smoothly and subgenre sleeves fan in with a staggered cascade. Flipping sleeves tilts and settles them with 3D perspective.
+  - **Crate to booth:** clicking Daily or Practice runs a progressive View Transition so the record carries over onto the turntable (falling back to a normal navigation when unsupported).
+  - **Turntable:** `usePlatterRotation` eases angular velocity up to 33 1/3 rpm on play and coasts it down on stop; the tonearm swings and settles; newly unlocked groove rings sweep around via `stroke-dashoffset`.
+  - **Tracklist:** each submitted guess reveals like marker ink being written, followed by the rubber stamp landing with a slight settle.
+  - **Round finale:** on win, the platter eases up, the record lifts and slides into the newly revealed sleeve, and the sleeve turns to show the cover before the receipt prints line by line in the result modal. On loss, the platter slows to a stop and the tonearm returns gently before the modal opens.
+  - **Shelf:** newly earned records slide into place when opening the collection shelf.
+- **Reduced motion:** under `prefers-reduced-motion: reduce`, CSS transitions and animations are disabled globally and JS hooks jump directly to the final state.
 
 ## Approaches considered
 
