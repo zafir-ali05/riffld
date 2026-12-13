@@ -123,7 +123,6 @@ export function GuessList({
                 >
                   <Disc3
                     className="h-4 w-4 shrink-0 text-label-red motion-safe:animate-spin"
-                    style={{ animationDuration: "3s" }}
                     aria-hidden="true"
                   />
                   <span className="font-mono text-xs font-bold uppercase tracking-wider text-label-red">

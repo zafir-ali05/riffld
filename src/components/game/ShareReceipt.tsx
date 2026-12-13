@@ -13,12 +13,9 @@ export function ShareReceipt({
   shareText,
   dateLabel,
 }: ShareReceiptProps): JSX.Element {
-  const [copied, setCopied] = useState(false);
+  const [copiedText, setCopiedText] = useState<string | null>(null);
   const resetTimerRef = useRef<number | null>(null);
-
-  useEffect(() => {
-    setCopied(false);
-  }, [shareText]);
+  const copied = copiedText === shareText;
 
   useEffect(() => {
     return () => {
@@ -32,16 +29,16 @@ export function ShareReceipt({
   const handleShare = async (): Promise<void> => {
     try {
       await navigator.clipboard.writeText(shareText);
-      setCopied(true);
+      setCopiedText(shareText);
       if (resetTimerRef.current !== null) {
         window.clearTimeout(resetTimerRef.current);
       }
       resetTimerRef.current = window.setTimeout(() => {
-        setCopied(false);
+        setCopiedText(null);
         resetTimerRef.current = null;
       }, 2000);
     } catch {
-      setCopied(false);
+      setCopiedText(null);
     }
   };
 

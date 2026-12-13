@@ -148,6 +148,7 @@ export function GameBoard(props: GameBoardProps) {
           <GuessInput
             tracks={game.tracks} guessedTrackIds={guessedIds} channelName={breadcrumb.channelName}
             disabled={game.status !== "playing" || isSubmitting}
+            isRoundOver={isRoundFinished}
             onSubmitGuess={(trackId) => void runTurnAction(() => game.submitGuess(trackId))}
             onOpenChange={setIsDropdownOpen}
           />

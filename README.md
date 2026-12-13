@@ -364,7 +364,7 @@ riffld/
 │   │       ├── audio/[trackId]/ # Resolves fresh 30s preview URL from Deezer/iTunes
 │   │       └── daily/[genre]/   # Returns today's puzzle metadata & validates guesses
 │   ├── components/
-│   │   ├── game/                # GameBoard, Turntable, SnippetPlayer, GuessInput, GuessList, RecordSleeve, RoundFinale, ResultModal, ShareReceipt
+│   │   ├── game/                # GameBoard, Turntable, SnippetPlayer, GuessInput, GuessOption, GuessList, RoundFooter, RecordSleeve, RoundFinale, ResultModal, PreviewPlayer, ShareReceipt
 │   │   ├── genre/               # GenrePicker, Crate, SubgenreDrawer, ChannelLinks
 │   │   └── ui/                  # TopNav, MemberCard, LinerNotes, CollectionShelf, FeedbackBadge, Modal, TransitionLink
 │   ├── data/

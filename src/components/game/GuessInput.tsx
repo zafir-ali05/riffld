@@ -12,6 +12,7 @@ export interface GuessInputProps {
   guessedTrackIds: ReadonlySet<string>;
   channelName: string;
   disabled?: boolean;
+  isRoundOver?: boolean;
   onSubmitGuess: (trackId: string) => void;
   onOpenChange?: (isOpen: boolean) => void;
 }
@@ -28,6 +29,7 @@ export function GuessInput({
   guessedTrackIds,
   channelName,
   disabled = false,
+  isRoundOver = disabled,
   onSubmitGuess,
   onOpenChange,
 }: GuessInputProps) {
@@ -106,7 +108,7 @@ export function GuessInput({
 
   return (
     <div className="space-y-3">
-      <div className={`overflow-hidden rounded-xl border-2 shadow-md transition-colors duration-(--duration-quick) ${disabled ? "border-ink/45 bg-paper-dark text-ink-muted" : "border-ink texture-paper text-ink"}`}>
+      <div className={`overflow-hidden rounded-xl border-2 shadow-md transition-colors duration-(--duration-quick) ${isRoundOver ? "border-ink/45 bg-paper-dark text-ink-muted" : "border-ink texture-paper text-ink"}`}>
         <div className="flex items-center justify-between gap-2 border-b-2 border-label-red/75 px-4 py-2">
           <label htmlFor="riffld-guess-combobox" className="font-mono text-xs font-bold uppercase tracking-wider text-ink-muted">
             Crate search
@@ -128,8 +130,8 @@ export function GuessInput({
                 aria-controls="guess-autocomplete-listbox"
                 aria-activedescendant={activeOptionId}
                 disabled={disabled}
-                value={disabled ? "" : query}
-                placeholder={disabled ? "Round over" : "Search the crate"}
+                value={isRoundOver ? "" : query}
+                placeholder={isRoundOver ? "Round over" : "Search the crate"}
                 onChange={(event) => {
                   const nextValue = event.target.value;
                   setQuery(nextValue);
@@ -141,7 +143,7 @@ export function GuessInput({
                 }}
                 onFocus={() => { if (trimmedQuery.length > 0) setOpenState(true); }}
                 onKeyDown={handleKeyDown}
-                className={`w-full rounded-lg border-2 py-2 pr-3 pl-9 font-mono text-sm font-bold text-ink placeholder:font-marker placeholder:font-normal placeholder:text-ink-muted/75 focus:outline-2 focus:outline-offset-2 focus:outline-ink disabled:cursor-not-allowed disabled:border-ink/25 disabled:bg-paper-dark/80 disabled:text-ink-muted disabled:placeholder:text-ink-muted ${showDropdown ? "border-label-red bg-paper" : "border-ink/40 bg-paper/80 focus:border-ink"}`}
+                className={`w-full rounded-lg border-2 py-2 pr-3 pl-9 font-mono text-sm font-bold placeholder:font-marker placeholder:font-normal focus:outline-2 focus:outline-offset-2 focus:outline-ink disabled:cursor-not-allowed ${isRoundOver ? "border-ink/25 bg-paper-dark/80 text-ink-muted placeholder:text-ink-muted" : showDropdown ? "border-label-red bg-paper text-ink placeholder:text-ink-muted/75" : "border-ink/40 bg-paper/80 text-ink placeholder:text-ink-muted/75 focus:border-ink"}`}
               />
             </div>
 

@@ -3,12 +3,7 @@
 import { useEffect, useId, useRef, useState, type JSX } from "react";
 import { usePlatterRotation } from "@/hooks/usePlatterRotation";
 import { MOTION_MS } from "@/lib/motion";
-import {
-  getGrooveRings,
-  LABEL_RADIUS,
-  PLATTER_CENTER,
-  PLATTER_SIZE,
-} from "@/lib/record-shop";
+import { getGrooveRings, LABEL_RADIUS, PLATTER_CENTER, PLATTER_SIZE, TONEARM_START_DEG } from "@/lib/record-shop";
 
 export interface TurntableProps {
   unlockedRings: number;
@@ -43,19 +38,20 @@ export function Turntable({
 
   usePlatterRotation(platterRef, isSpinning);
 
-  // Sync tracking state immediately when playback stops so return-to-rest uses settle easing.
-  if (state !== "playing" && isTracking) {
-    setIsTracking(false);
-  }
-
   useEffect(() => {
     if (state !== "playing") {
+      setIsTracking(false);
       return;
     }
     const timer = window.setTimeout(() => setIsTracking(true), MOTION_MS.slow);
-    return () => window.clearTimeout(timer);
+    return () => {
+      window.clearTimeout(timer);
+      setIsTracking(false);
+    };
   }, [state]);
 
+  const activeTracking = state === "playing" && isTracking;
+  const displayedAngleDeg = state === "playing" && !isTracking ? TONEARM_START_DEG : tonearmAngleDeg;
   const isCueing = state === "cueing";
 
   return (
@@ -122,12 +118,8 @@ export function Turntable({
             <circle cx={PLATTER_CENTER} cy={PLATTER_CENTER} r={LABEL_RADIUS} strokeWidth={1.5} className="fill-label-red stroke-ink" />
             <circle cx={PLATTER_CENTER} cy={PLATTER_CENTER} r={LABEL_RADIUS - 3.5} fill="none" strokeWidth={0.6} className="stroke-paper/45" />
             <circle cx={PLATTER_CENTER} cy={PLATTER_CENTER} r={9} fill="none" strokeWidth={0.5} className="stroke-paper/35" />
-            <text x={PLATTER_CENTER} y={PLATTER_CENTER - 13} textAnchor="middle" className="fill-paper font-display text-[10px] tracking-wider">
-              RIFFLD
-            </text>
-            <text x={PLATTER_CENTER} y={PLATTER_CENTER + 19} textAnchor="middle" className="fill-paper/90 font-mono text-[5.5px] font-bold tracking-widest">
-              33 1/3
-            </text>
+            <text x={PLATTER_CENTER} y={PLATTER_CENTER - 13} textAnchor="middle" className="fill-paper font-display text-[10px] tracking-wider">RIFFLD</text>
+            <text x={PLATTER_CENTER} y={PLATTER_CENTER + 19} textAnchor="middle" className="fill-paper/90 font-mono text-[5.5px] font-bold tracking-widest">33 1/3</text>
           </g>
 
           <g className="pointer-events-none">
@@ -164,8 +156,8 @@ export function Turntable({
               style={{
                 transformOrigin: `${PIVOT_X}px ${PIVOT_Y}px`,
                 transformBox: "view-box",
-                transform: `rotate(${tonearmAngleDeg}deg)`,
-                transition: isTracking ? "transform 250ms linear" : "transform var(--duration-slow) var(--ease-settle)",
+                transform: `rotate(${displayedAngleDeg}deg)`,
+                transition: activeTracking ? "transform 250ms linear" : "transform var(--duration-slow) var(--ease-settle)",
               }}
             >
               <g transform={`rotate(${ARM_BASE_DEG} ${PIVOT_X} ${PIVOT_Y})`}>

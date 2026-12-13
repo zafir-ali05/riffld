@@ -96,7 +96,7 @@ export function CollectionShelf(): JSX.Element {
                   onClick={() => setSelectedKey(key)}
                   aria-pressed={isSelected}
                   aria-label={`${entry.answer.title} by ${entry.answer.artist}, ${entry.date}, ${statusLabel}`}
-                  className={`flex h-48 w-10 items-center justify-between gap-2 rounded-t-sm border-x border-t border-ink px-1.5 py-2 text-left [writing-mode:vertical-rl] transition-transform duration-(--duration-standard) ease-groove focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper ${PALETTE_BG_CLASS[design.palette.background]} ${PALETTE_INK_CLASS[design.palette.ink]} ${
+                  className={`flex h-48 w-10 items-center justify-between gap-1.5 rounded-t-sm border-x border-t border-ink px-1.5 pt-2.5 pb-3 text-left [writing-mode:vertical-rl] transition-transform duration-(--duration-standard) ease-groove focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper ${PALETTE_BG_CLASS[design.palette.background]} ${PALETTE_INK_CLASS[design.palette.ink]} ${
                     isSelected
                       ? "-translate-y-3 shadow-lg"
                       : "hover:-translate-y-2 focus-visible:-translate-y-2"

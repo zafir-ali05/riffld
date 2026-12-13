@@ -222,16 +222,12 @@
 
 @utility sleeve-tilt-forward {
   transform: perspective(800px) rotateX(8deg) translateY(-4px);
-  transition:
-    transform var(--duration-standard) var(--ease-settle),
-    box-shadow var(--duration-standard) var(--ease-groove);
+  transition: transform var(--duration-standard) var(--ease-settle);
 }
 
 @utility sleeve-tilt-back {
   transform: perspective(800px) rotateX(-8deg);
-  transition:
-    transform var(--duration-standard) var(--ease-settle),
-    box-shadow var(--duration-standard) var(--ease-groove);
+  transition: transform var(--duration-standard) var(--ease-settle);
 
   @media (hover: hover) {
     &:hover {
