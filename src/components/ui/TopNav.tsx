@@ -1,20 +1,18 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type JSX } from "react";
 import Link from "next/link";
-import { loadAllGenreStats } from "@/hooks/useLocalStats";
+import { IdCard, Library, NotebookText } from "lucide-react";
+import {
+  createDefaultGenreStats,
+  loadAllGenreStats,
+} from "@/hooks/useLocalStats";
 import { getPuzzleNumber } from "@/lib/share";
-import {
-  SNIPPET_DURATIONS_MS,
-  type GuessFeedback,
-  type LocalGenreStats,
-} from "@/types/catalog";
-import {
-  getFeedbackMeta,
-  getNextUtcRolloverCountdown,
-  Kbd,
-  Stamp,
-} from "@/components/ui/FeedbackBadge";
+import type { GuessDistribution, LocalGenreStats } from "@/types/catalog";
+import { CollectionShelf } from "@/components/ui/CollectionShelf";
+import { getNextUtcRolloverCountdown } from "@/components/ui/FeedbackBadge";
+import { LinerNotes } from "@/components/ui/LinerNotes";
+import { MemberCard } from "@/components/ui/MemberCard";
 import { Modal } from "@/components/ui/Modal";
 
 export interface TopNavProps {
@@ -23,19 +21,59 @@ export interface TopNavProps {
   puzzleNumber?: number;
 }
 
-const FEEDBACK_ORDER: readonly GuessFeedback[] = [
-  "correct",
-  "artist",
-  "wrong",
-  "skipped",
-];
+type CounterModal = "shelf" | "card" | "notes" | null;
+
+function aggregateStats(
+  all: Record<string, LocalGenreStats>,
+  activeGenreId?: string,
+): LocalGenreStats {
+  if (activeGenreId !== undefined) {
+    return all[activeGenreId] ?? createDefaultGenreStats();
+  }
+
+  let gamesPlayed = 0;
+  let wins = 0;
+  let currentStreak = 0;
+  let maxStreak = 0;
+  const distribution: GuessDistribution = [0, 0, 0, 0, 0, 0];
+
+  for (const item of Object.values(all)) {
+    gamesPlayed += item.gamesPlayed;
+    wins += item.wins;
+    currentStreak = Math.max(currentStreak, item.currentStreak);
+    maxStreak = Math.max(maxStreak, item.maxStreak);
+    distribution[0] += item.guessDistribution[0] ?? 0;
+    distribution[1] += item.guessDistribution[1] ?? 0;
+    distribution[2] += item.guessDistribution[2] ?? 0;
+    distribution[3] += item.guessDistribution[3] ?? 0;
+    distribution[4] += item.guessDistribution[4] ?? 0;
+    distribution[5] += item.guessDistribution[5] ?? 0;
+  }
+
+  return {
+    gamesPlayed,
+    wins,
+    currentStreak,
+    maxStreak,
+    guessDistribution: distribution,
+  };
+}
+
+const COUNTER_BUTTON_CLASS =
+  "pressable inline-flex items-center gap-1.5 rounded-lg border-2 border-ink bg-paper px-2.5 py-1.5 font-label text-xs font-bold uppercase tracking-wide text-ink hover:bg-paper-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper sm:px-3";
+
+const COUNTER_ITEMS = [
+  { id: "shelf", label: "Shelf", ariaLabel: "Open collection shelf", Icon: Library },
+  { id: "card", label: "Card", ariaLabel: "Open member card", Icon: IdCard },
+  { id: "notes", label: "Notes", ariaLabel: "Open how to play", Icon: NotebookText },
+] as const;
 
 export function TopNav({
   activeGenreId,
   activeGenreName,
   puzzleNumber: initialPuzzleNumber,
-}: TopNavProps) {
-  const [openModal, setOpenModal] = useState<"stats" | "help" | null>(null);
+}: TopNavProps): JSX.Element {
+  const [openModal, setOpenModal] = useState<CounterModal>(null);
   const [countdown, setCountdown] = useState<string>("24:00");
   const [puzzleNumber, setPuzzleNumber] = useState<number>(
     initialPuzzleNumber ?? 0,
@@ -57,202 +95,91 @@ export function TopNav({
   }, [initialPuzzleNumber]);
 
   useEffect(() => {
-    if (openModal === "stats") {
+    if (openModal === "card") {
       setAllStats(loadAllGenreStats());
     }
   }, [openModal]);
 
-  const entries = Object.entries(allStats);
-  const activeStats =
-    activeGenreId !== undefined ? allStats[activeGenreId] : undefined;
-
-  const totalPlayed =
-    activeStats !== undefined
-      ? activeStats.gamesPlayed
-      : entries.reduce((sum, [, item]) => sum + item.gamesPlayed, 0);
-  const totalWins =
-    activeStats !== undefined
-      ? activeStats.wins
-      : entries.reduce((sum, [, item]) => sum + item.wins, 0);
-  const currentStreak =
-    activeStats !== undefined
-      ? activeStats.currentStreak
-      : entries.reduce((max, [, item]) => Math.max(max, item.currentStreak), 0);
-  const maxStreak =
-    activeStats !== undefined
-      ? activeStats.maxStreak
-      : entries.reduce((max, [, item]) => Math.max(max, item.maxStreak), 0);
-  const distribution = activeStats?.guessDistribution ?? [
-    entries.reduce((sum, [, s]) => sum + (s.guessDistribution[0] ?? 0), 0),
-    entries.reduce((sum, [, s]) => sum + (s.guessDistribution[1] ?? 0), 0),
-    entries.reduce((sum, [, s]) => sum + (s.guessDistribution[2] ?? 0), 0),
-    entries.reduce((sum, [, s]) => sum + (s.guessDistribution[3] ?? 0), 0),
-    entries.reduce((sum, [, s]) => sum + (s.guessDistribution[4] ?? 0), 0),
-    entries.reduce((sum, [, s]) => sum + (s.guessDistribution[5] ?? 0), 0),
-  ];
-  const maxBucket = Math.max(1, ...distribution);
-  const winRate =
-    totalPlayed > 0 ? Math.round((totalWins / totalPlayed) * 100) : 0;
+  const cardStats = aggregateStats(allStats, activeGenreId);
+  const scopeLabel = activeGenreName ?? "All crates";
 
   return (
     <>
-      <header className="border-b border-zinc-800/80 bg-zinc-950">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <div className="flex items-center gap-4 sm:gap-6">
-            <Link
-              href="/"
-              className="flex items-baseline gap-2 rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500"
-            >
-              <span className="text-xl font-bold tracking-tight text-zinc-100">
-                riffld
+      <header className="border-b-4 border-ink bg-wood-dark text-paper shadow-md">
+        <div className="mx-auto flex max-w-7xl flex-col gap-2.5 px-4 py-3 sm:px-6 md:flex-row md:items-center md:justify-between">
+          <Link
+            href="/"
+            className="inline-flex w-fit items-center gap-2.5 rounded-lg border-2 border-mustard/80 bg-vinyl px-3.5 py-1.5 shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper"
+          >
+            <span
+              aria-hidden="true"
+              className="h-3 w-3 rounded-full border-2 border-paper bg-label-red"
+            />
+            <span className="font-display text-xl tracking-tight text-paper sm:text-2xl">
+              Riffld Records
+            </span>
+          </Link>
+
+          <div className="flex items-center justify-between gap-2 sm:gap-3">
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 rounded-lg border-2 border-kraft-dark bg-vinyl px-2.5 py-1.5 font-mono text-[11px] text-paper shadow-inner sm:px-3 sm:text-xs">
+              <span>
+                Drop{" "}
+                <strong className="font-bold text-mustard">#{puzzleNumber}</strong>
               </span>
-              <span className="font-mono text-xs text-orange-500">mpr-6</span>
-            </Link>
+              <span className="text-paper/90">
+                Next drop <strong className="font-bold text-paper">{countdown}</strong>
+              </span>
+            </div>
 
-            <nav aria-label="Main navigation" className="flex items-center gap-1 sm:gap-2">
-              <Link
-                href="/"
-                className="rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-1.5 font-mono text-xs text-zinc-100 hover:bg-zinc-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500"
-              >
-                Genres
-              </Link>
-              <button
-                type="button"
-                onClick={() => setOpenModal("stats")}
-                className="rounded-lg px-3 py-1.5 font-mono text-xs text-zinc-400 hover:bg-zinc-900 hover:text-zinc-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500"
-              >
-                Stats
-              </button>
-              <button
-                type="button"
-                onClick={() => setOpenModal("help")}
-                className="rounded-lg px-3 py-1.5 font-mono text-xs text-zinc-400 hover:bg-zinc-900 hover:text-zinc-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500"
-              >
-                How to play
-              </button>
+            <nav aria-label="Shop counter" className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+              {COUNTER_ITEMS.map(({ id, label, ariaLabel, Icon }) => (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => setOpenModal(id)}
+                  aria-label={ariaLabel}
+                  aria-expanded={openModal === id}
+                  className={COUNTER_BUTTON_CLASS}
+                >
+                  <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span className="hidden sm:inline">{label}</span>
+                </button>
+              ))}
             </nav>
-          </div>
-
-          <div className="flex items-center gap-4 font-mono text-xs text-zinc-400">
-            <span>
-              daily <strong className="font-normal text-zinc-200">#{puzzleNumber}</strong>
-            </span>
-            <span>
-              next in <strong className="font-normal text-zinc-200">{countdown}</strong> utc
-            </span>
           </div>
         </div>
       </header>
 
       <Modal
-        isOpen={openModal === "stats"}
+        isOpen={openModal === "shelf"}
         onClose={() => setOpenModal(null)}
-        titleId="riffld-stats-modal-title"
-        headerText={`stats / ${(activeGenreName ?? "all channels").toLowerCase()}`}
+        titleId="riffld-shelf-modal-title"
+        headerText="Collection shelf"
         maxWidthClass="max-w-lg"
       >
-        <div className="mt-4 space-y-5">
-          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-            <div className="rounded-xl border border-zinc-800 bg-zinc-950 p-3">
-              <div className="font-mono text-xs text-zinc-400">played</div>
-              <div className="mt-1 text-2xl font-bold text-zinc-100">{totalPlayed}</div>
-            </div>
-            <div className="rounded-xl border border-zinc-800 bg-zinc-950 p-3">
-              <div className="font-mono text-xs text-zinc-400">win rate</div>
-              <div className="mt-1 text-2xl font-bold text-zinc-100">{winRate}%</div>
-            </div>
-            <div className="rounded-xl border border-zinc-800 bg-zinc-950 p-3">
-              <div className="font-mono text-xs text-zinc-400">streak</div>
-              <div className="mt-1 text-2xl font-bold text-zinc-100">{currentStreak}</div>
-            </div>
-            <div className="rounded-xl border border-zinc-800 bg-zinc-950 p-3">
-              <div className="font-mono text-xs text-zinc-400">best</div>
-              <div className="mt-1 text-2xl font-bold text-zinc-100">{maxStreak}</div>
-            </div>
-          </div>
+        <CollectionShelf />
+      </Modal>
 
-          <div>
-            <div className="mb-2.5 font-mono text-xs text-zinc-400">
-              guess distribution / {(activeGenreName ?? "all channels").toLowerCase()}
-            </div>
-            <div className="space-y-1.5">
-              {distribution.map((count, idx) => {
-                const widthPercent = Math.max(8, Math.round((count / maxBucket) * 100));
-                return (
-                  <div key={idx} className="flex items-center gap-2.5 font-mono text-xs">
-                    <span className="w-3 text-zinc-400">{idx + 1}</span>
-                    <div className="flex-1">
-                      <div
-                        style={{ width: `${widthPercent}%` }}
-                        className="flex h-6 items-center justify-end rounded bg-zinc-700/80 px-2 text-zinc-200"
-                      >
-                        {count}
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
+      <Modal
+        isOpen={openModal === "card"}
+        onClose={() => setOpenModal(null)}
+        titleId="riffld-card-modal-title"
+        headerText="Member card"
+        maxWidthClass="max-w-lg"
+      >
+        <div className="mt-4">
+          <MemberCard stats={cardStats} scopeLabel={scopeLabel} />
         </div>
       </Modal>
 
       <Modal
-        isOpen={openModal === "help"}
+        isOpen={openModal === "notes"}
         onClose={() => setOpenModal(null)}
-        titleId="riffld-help-modal-title"
-        headerText="mpr-6 / manual"
+        titleId="riffld-notes-modal-title"
+        headerText="Liner notes"
         maxWidthClass="max-w-lg"
       >
-        <div className="mt-4 space-y-4 text-sm text-zinc-300">
-          <p>
-            Guess the track from a progressive audio snippet in 6 tries. Each wrong guess or skip unlocks more audio.
-          </p>
-
-          <div className="rounded-xl border border-zinc-800 bg-zinc-950 p-3.5">
-            <div className="font-mono text-xs text-zinc-400">snippet progression</div>
-            <div className="mt-2 flex flex-wrap gap-2 font-mono text-xs text-zinc-200">
-              {SNIPPET_DURATIONS_MS.map((ms, idx) => (
-                <span
-                  key={ms}
-                  className="rounded border border-zinc-800 bg-zinc-900 px-2 py-1"
-                >
-                  {idx + 1}: {ms / 1000}s
-                </span>
-              ))}
-            </div>
-          </div>
-
-          <div className="rounded-xl border border-zinc-800 bg-zinc-950 p-3.5">
-            <div className="font-mono text-xs text-zinc-400">feedback</div>
-            <div className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-2">
-              {FEEDBACK_ORDER.map((fb) => {
-                const meta = getFeedbackMeta(fb);
-                return (
-                  <div key={fb} className="flex items-center gap-2.5 font-mono text-xs">
-                    <Stamp feedback={fb} size="sm" />
-                    <span className="text-ink-muted">{meta.description}</span>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-3 font-mono text-xs text-zinc-400">
-            <span className="flex items-center gap-1.5">
-              <Kbd>space</Kbd> play
-            </span>
-            <span className="flex items-center gap-1.5">
-              <Kbd>enter</Kbd> guess
-            </span>
-            <span className="flex items-center gap-1.5">
-              <Kbd>up</Kbd> <Kbd>dn</Kbd> pick
-            </span>
-            <span className="flex items-center gap-1.5">
-              <Kbd>esc</Kbd> close
-            </span>
-          </div>
-        </div>
+        <LinerNotes />
       </Modal>
     </>
   );
