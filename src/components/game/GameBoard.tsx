@@ -11,7 +11,7 @@ import { getPuzzleNumber } from "@/lib/share";
 import type { DailyPuzzleResponse, Track } from "@/types/catalog";
 import { Kbd } from "@/components/ui/FeedbackBadge";
 import { GuessInput } from "@/components/game/GuessInput";
-import { AttemptPads, GuessList } from "@/components/game/GuessList";
+import { GuessList } from "@/components/game/GuessList";
 import { ResultModal } from "@/components/game/ResultModal";
 import { SnippetPlayer } from "@/components/game/SnippetPlayer";
 
@@ -176,12 +176,6 @@ export function GameBoard(props: GameBoardProps) {
             onSkip={() => {
               void handleSkip();
             }}
-          />
-
-          <AttemptPads
-            guesses={game.guesses}
-            attempt={game.attempt}
-            status={game.status}
           />
 
           {isRoundFinished && isResultModalDismissed && (

@@ -1,13 +1,12 @@
+import type { JSX } from "react";
+import { Disc3 } from "lucide-react";
+import { getTracklistSlotLabel } from "@/lib/record-shop";
 import {
   MAX_ATTEMPTS,
   type GuessRecord,
   type RoundStatus,
 } from "@/types/catalog";
-import {
-  FeedbackIcon,
-  getFeedbackMeta,
-  Stamp,
-} from "@/components/ui/FeedbackBadge";
+import { getFeedbackMeta, Stamp } from "@/components/ui/FeedbackBadge";
 
 export interface GuessListProps {
   guesses: readonly GuessRecord[];
@@ -17,115 +16,88 @@ export interface GuessListProps {
 
 const ATTEMPT_SLOTS = Array.from({ length: MAX_ATTEMPTS }, (_, idx) => idx);
 
-export function AttemptPads({ guesses, attempt, status }: GuessListProps) {
-  return (
-    <div
-      role="list"
-      aria-label="Attempt pads"
-      className="mt-6 grid grid-cols-3 gap-2.5 sm:grid-cols-6 sm:gap-3"
-    >
-      {ATTEMPT_SLOTS.map((slotIndex) => {
-        const guess = guesses[slotIndex];
-        const isCurrent = status === "playing" && slotIndex === attempt && guess === undefined;
-
-        if (guess !== undefined) {
-          const meta = getFeedbackMeta(guess.feedback);
-          return (
-            <div
-              key={slotIndex}
-              role="listitem"
-              aria-label={`Attempt ${slotIndex + 1}: ${meta.ariaLabel}`}
-              className={`flex min-h-20 flex-col justify-between rounded-xl border-2 bg-paper p-3 ${meta.stampClass}`}
-            >
-              <div className="flex items-center justify-between font-mono text-xs font-semibold">
-                <span>{slotIndex + 1}</span>
-                <FeedbackIcon feedback={guess.feedback} className="h-3.5 w-3.5" />
-              </div>
-              <div className="font-mono text-xs font-medium">
-                {meta.stampLabel}
-              </div>
-            </div>
-          );
-        }
-
-        if (isCurrent) {
-          return (
-            <div
-              key={slotIndex}
-              role="listitem"
-              aria-label={`Attempt ${slotIndex + 1}: Current attempt`}
-              className="flex min-h-20 flex-col justify-between rounded-xl border-2 border-dashed border-orange-500 bg-zinc-900/70 p-3 text-orange-500"
-            >
-              <span className="font-mono text-xs font-semibold">
-                {slotIndex + 1}
-              </span>
-              <span className="font-mono text-xs">now</span>
-            </div>
-          );
-        }
-
-        return (
-          <div
-            key={slotIndex}
-            role="listitem"
-            aria-label={`Attempt ${slotIndex + 1}: Unused`}
-            className="flex min-h-20 flex-col justify-between rounded-xl border border-zinc-800 bg-zinc-900/40 p-3 text-zinc-500"
-          >
-            <span className="font-mono text-xs">{slotIndex + 1}</span>
-            <span className="sr-only">Unused</span>
-          </div>
-        );
-      })}
-    </div>
-  );
-}
-
-export function GuessList({ guesses, attempt, status }: GuessListProps) {
+export function GuessList({
+  guesses,
+  attempt,
+  status,
+}: GuessListProps): JSX.Element {
   return (
     <section
-      aria-label="Guess history"
-      className="rounded-2xl border border-zinc-800/80 bg-zinc-900/60 p-4 sm:p-5"
+      aria-label="Tracklist"
+      className="rounded-xl border-2 border-ink texture-paper p-4 text-ink shadow-md sm:p-5"
     >
-      <div className="flex items-center justify-between">
-        <h2 className="text-sm font-semibold text-zinc-100">Guesses</h2>
-        <span className="font-mono text-xs text-zinc-400">
-          {guesses.length} of {MAX_ATTEMPTS}
+      <div className="flex items-baseline justify-between gap-2 border-b-2 border-ink pb-2.5">
+        <div className="flex items-baseline gap-2.5">
+          <h2 className="font-display text-lg tracking-tight text-ink">
+            Tracklist
+          </h2>
+          <span className="font-marker text-sm text-ink-muted">
+            Side A / B
+          </span>
+        </div>
+        <span className="font-mono text-xs font-bold text-ink-muted">
+          {guesses.length} / {MAX_ATTEMPTS}
         </span>
       </div>
 
-      <ol className="mt-3 divide-y divide-zinc-800/80">
+      <ol className="mt-1 divide-y divide-ink/20">
         {ATTEMPT_SLOTS.map((slotIndex) => {
+          const slotLabel = getTracklistSlotLabel(slotIndex);
           const guess = guesses[slotIndex];
           const isCurrent =
-            status === "playing" && slotIndex === attempt && guess === undefined;
+            status === "playing" &&
+            slotIndex === attempt &&
+            guess === undefined;
+          const sideDividerClass =
+            slotIndex === 3 ? "border-t-2 border-t-ink/40" : "";
 
           if (guess !== undefined) {
             const meta = getFeedbackMeta(guess.feedback);
-            const label =
-              guess.feedback === "skipped"
-                ? "Skipped"
-                : `${guess.artist ?? "Unknown"} - ${guess.title ?? guess.trackId}`;
+            const isSkipped = guess.feedback === "skipped";
+            const titleText = isSkipped
+              ? "Skipped"
+              : (guess.title ?? guess.trackId);
+            const artistText = isSkipped ? null : (guess.artist ?? "Unknown");
+            const rowAriaLabel = isSkipped
+              ? `${slotLabel}: Skipped, ${meta.stampLabel} (${meta.ariaLabel})`
+              : `${slotLabel}: ${titleText} by ${artistText}, ${meta.stampLabel} (${meta.ariaLabel})`;
 
             return (
               <li
                 key={slotIndex}
-                className="flex items-center justify-between gap-3 py-3 first:pt-2 last:pb-1"
+                aria-label={rowAriaLabel}
+                className={`flex min-h-13 items-center gap-3 px-2 py-2 ${sideDividerClass}`}
               >
-                <div className="flex min-w-0 items-center gap-3">
-                  <Stamp feedback={guess.feedback} size="sm" />
-                  <span
-                    className={`truncate text-sm ${
-                      guess.feedback === "skipped"
-                        ? "text-zinc-400"
-                        : "text-zinc-100"
-                    }`}
-                  >
-                    {label}
-                  </span>
-                </div>
-                <span className="shrink-0 font-mono text-xs text-zinc-400">
-                  {meta.stampLabel}
+                <span
+                  aria-hidden="true"
+                  className="w-7 shrink-0 font-mono text-xs font-bold text-ink-muted"
+                >
+                  {slotLabel}
                 </span>
+                <div
+                  key="filled"
+                  className="flex min-w-0 flex-1 items-center justify-between gap-3"
+                >
+                  <div className="min-w-0 flex-1 animate-ink-reveal pr-1">
+                    {isSkipped ? (
+                      <div className="truncate font-marker text-sm text-ink-muted">
+                        Skipped
+                      </div>
+                    ) : (
+                      <>
+                        <div className="truncate font-marker text-sm leading-snug text-ink">
+                          {titleText}
+                        </div>
+                        <div className="truncate font-marker text-xs text-ink-muted">
+                          {artistText}
+                        </div>
+                      </>
+                    )}
+                  </div>
+                  <div className="shrink-0 [&>[role=img]]:[animation-delay:220ms]">
+                    <Stamp feedback={guess.feedback} size="sm" />
+                  </div>
+                </div>
               </li>
             );
           }
@@ -134,12 +106,28 @@ export function GuessList({ guesses, attempt, status }: GuessListProps) {
             return (
               <li
                 key={slotIndex}
-                className="flex items-center gap-3 py-3 first:pt-2 last:pb-1"
+                aria-label={`${slotLabel}: Now playing`}
+                className={`flex min-h-13 items-center gap-3 rounded-sm bg-mustard/20 px-2 py-2 ${sideDividerClass}`}
               >
-                <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-dashed border-orange-500 font-mono text-xs text-orange-500">
-                  {slotIndex + 1}
+                <span
+                  aria-hidden="true"
+                  className="w-7 shrink-0 font-mono text-xs font-bold text-label-red"
+                >
+                  {slotLabel}
                 </span>
-                <span className="text-sm text-orange-500">Your next guess</span>
+                <div
+                  key="current"
+                  className="flex min-w-0 flex-1 items-center gap-2"
+                >
+                  <Disc3
+                    className="h-4 w-4 shrink-0 text-label-red motion-safe:animate-spin"
+                    style={{ animationDuration: "3s" }}
+                    aria-hidden="true"
+                  />
+                  <span className="font-mono text-xs font-bold uppercase tracking-wider text-label-red">
+                    Now playing
+                  </span>
+                </div>
               </li>
             );
           }
@@ -147,12 +135,22 @@ export function GuessList({ guesses, attempt, status }: GuessListProps) {
           return (
             <li
               key={slotIndex}
-              className="flex items-center gap-3 py-3 first:pt-2 last:pb-1"
+              aria-label={`${slotLabel}: Empty`}
+              className={`flex min-h-13 items-center gap-3 px-2 py-2 ${sideDividerClass}`}
             >
-              <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-zinc-800 bg-zinc-950 font-mono text-xs text-zinc-500">
-                {slotIndex + 1}
+              <span
+                aria-hidden="true"
+                className="w-7 shrink-0 font-mono text-xs font-bold text-ink-muted/60"
+              >
+                {slotLabel}
               </span>
-              <span className="font-mono text-sm text-zinc-600">-</span>
+              <div key="empty" className="flex min-w-0 flex-1 items-center">
+                <span
+                  aria-hidden="true"
+                  className="h-0 w-full border-b border-ink/25"
+                />
+                <span className="sr-only">Empty</span>
+              </div>
             </li>
           );
         })}
