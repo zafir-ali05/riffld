@@ -621,6 +621,123 @@ export function saveDailyProgress(
   return normalized;
 }
 
+export interface EnumerableStorageLike extends StorageLike {
+  readonly length: number;
+  key(index: number): string | null;
+}
+
+export interface CollectionEntry {
+  genreId: string;
+  date: string;
+  status: "won" | "lost";
+  attempts: number;
+  answer: Track;
+}
+
+function isEnumerableStorageLike(
+  value: unknown,
+): value is EnumerableStorageLike {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "length" in value &&
+    typeof value.length === "number" &&
+    "key" in value &&
+    typeof value.key === "function" &&
+    "getItem" in value &&
+    typeof value.getItem === "function" &&
+    "setItem" in value &&
+    typeof value.setItem === "function"
+  );
+}
+
+function getEnumerableBrowserLocalStorage(): EnumerableStorageLike | null {
+  const storage = getBrowserLocalStorage();
+  return isEnumerableStorageLike(storage) ? storage : null;
+}
+
+export function loadRecordCollection(
+  storage: EnumerableStorageLike | null = getEnumerableBrowserLocalStorage(),
+): CollectionEntry[] {
+  if (storage === null) {
+    return [];
+  }
+
+  const prefix = `riffld:v${STORAGE_VERSION}:daily:`;
+  const entries: CollectionEntry[] = [];
+
+  let count = 0;
+  try {
+    count = storage.length;
+  } catch {
+    return [];
+  }
+
+  for (let i = 0; i < count; i++) {
+    let key: string | null = null;
+    try {
+      key = storage.key(i);
+    } catch {
+      continue;
+    }
+
+    if (key === null || !key.startsWith(prefix)) {
+      continue;
+    }
+
+    const rest = key.slice(prefix.length);
+    const lastColonIndex = rest.lastIndexOf(":");
+    if (lastColonIndex <= 0) {
+      continue;
+    }
+
+    const genreId = rest.slice(0, lastColonIndex);
+    const date = rest.slice(lastColonIndex + 1);
+    if (genreId.trim().length === 0 || !isValidUtcDateString(date)) {
+      continue;
+    }
+
+    try {
+      const raw = storage.getItem(key);
+      if (raw === null) {
+        continue;
+      }
+
+      const parsed: unknown = JSON.parse(raw);
+      const migrated = migrateDailyProgress(parsed, genreId, date);
+      if (
+        migrated === null ||
+        (migrated.status !== "won" && migrated.status !== "lost") ||
+        migrated.answer === undefined
+      ) {
+        continue;
+      }
+
+      entries.push({
+        genreId: migrated.genreId,
+        date: migrated.date,
+        status: migrated.status,
+        attempts: migrated.guesses.length,
+        answer: migrated.answer,
+      });
+    } catch {
+      // Skip corrupt or unreadable entries without failing the collection load.
+    }
+  }
+
+  entries.sort((a, b) => {
+    if (a.date !== b.date) {
+      return a.date > b.date ? -1 : 1;
+    }
+    if (a.genreId !== b.genreId) {
+      return a.genreId < b.genreId ? -1 : 1;
+    }
+    return 0;
+  });
+
+  return entries;
+}
+
 export interface UseLocalStatsResult {
   stats: LocalGenreStats;
   dailyProgress: DailyRoundProgress | null;

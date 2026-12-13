@@ -9,13 +9,16 @@ import {
   loadAllGenreStats,
   loadDailyProgress,
   loadGenreStats,
+  loadRecordCollection,
   migrateDailyProgress,
   migrateStatsStore,
   recordGenreRoundResult,
   saveDailyProgress,
   saveGenreStats,
+  type EnumerableStorageLike,
   type StorageLike,
 } from "@/hooks/useLocalStats";
+import { getCatalog } from "@/lib/catalog";
 import type { Track } from "@/types/catalog";
 
 class MemoryStorage implements StorageLike {
@@ -468,5 +471,212 @@ describe("in-progress daily round persistence and version migrations", () => {
         date,
       ),
     ).toBeNull();
+  });
+});
+
+class EnumerableMemoryStorage implements EnumerableStorageLike {
+  private readonly store = new Map<string, string>();
+
+  get length(): number {
+    return this.store.size;
+  }
+
+  key(index: number): string | null {
+    return Array.from(this.store.keys())[index] ?? null;
+  }
+
+  getItem(key: string): string | null {
+    return this.store.get(key) ?? null;
+  }
+
+  setItem(key: string, value: string): void {
+    this.store.set(key, value);
+  }
+
+  removeItem(key: string): void {
+    this.store.delete(key);
+  }
+}
+
+describe("loadRecordCollection", () => {
+  const realTrack = getCatalog().tracks[0];
+  if (realTrack === undefined) {
+    throw new Error("Expected at least one track in the catalog for tests.");
+  }
+
+  it("returns finished daily rounds with answers, newest first", () => {
+    const storage = new EnumerableMemoryStorage();
+
+    saveDailyProgress(
+      {
+        genreId: "pop.x",
+        date: "2026-12-10",
+        status: "won",
+        attempt: 1,
+        guesses: [
+          { trackId: "skip", feedback: "skipped", attempt: 0 },
+          {
+            trackId: realTrack.id,
+            title: realTrack.title,
+            artist: realTrack.artist,
+            feedback: "correct",
+            attempt: 1,
+          },
+        ],
+        answer: realTrack,
+      },
+      storage,
+    );
+
+    saveDailyProgress(
+      {
+        genreId: "rock.y",
+        date: "2026-12-12",
+        status: "lost",
+        attempt: 5,
+        guesses: [
+          { trackId: "skip", feedback: "skipped", attempt: 0 },
+          { trackId: "skip", feedback: "skipped", attempt: 1 },
+          { trackId: "skip", feedback: "skipped", attempt: 2 },
+          { trackId: "skip", feedback: "skipped", attempt: 3 },
+          { trackId: "skip", feedback: "skipped", attempt: 4 },
+          { trackId: "skip", feedback: "skipped", attempt: 5 },
+        ],
+        answer: realTrack,
+      },
+      storage,
+    );
+
+    saveDailyProgress(
+      {
+        genreId: "hip-hop.z",
+        date: "2026-12-12",
+        status: "won",
+        attempt: 0,
+        guesses: [
+          {
+            trackId: realTrack.id,
+            title: realTrack.title,
+            artist: realTrack.artist,
+            feedback: "correct",
+            attempt: 0,
+          },
+        ],
+        answer: realTrack,
+      },
+      storage,
+    );
+
+    expect(loadRecordCollection(storage)).toEqual([
+      {
+        genreId: "hip-hop.z",
+        date: "2026-12-12",
+        status: "won",
+        attempts: 1,
+        answer: realTrack,
+      },
+      {
+        genreId: "rock.y",
+        date: "2026-12-12",
+        status: "lost",
+        attempts: 6,
+        answer: realTrack,
+      },
+      {
+        genreId: "pop.x",
+        date: "2026-12-10",
+        status: "won",
+        attempts: 2,
+        answer: realTrack,
+      },
+    ]);
+  });
+
+  it("skips in-progress rounds and finished rounds without an answer", () => {
+    const storage = new EnumerableMemoryStorage();
+
+    saveDailyProgress(
+      {
+        genreId: "pop.x",
+        date: "2026-12-10",
+        status: "playing",
+        attempt: 1,
+        guesses: [{ trackId: "skip", feedback: "skipped", attempt: 0 }],
+      },
+      storage,
+    );
+
+    saveDailyProgress(
+      {
+        genreId: "rock.y",
+        date: "2026-12-11",
+        status: "won",
+        attempt: 0,
+        guesses: [
+          {
+            trackId: realTrack.id,
+            title: realTrack.title,
+            artist: realTrack.artist,
+            feedback: "correct",
+            attempt: 0,
+          },
+        ],
+      },
+      storage,
+    );
+
+    expect(loadRecordCollection(storage)).toEqual([]);
+  });
+
+  it("ignores other key versions, unrelated keys, and corrupt JSON without throwing", () => {
+    const storage = new EnumerableMemoryStorage();
+
+    storage.setItem(
+      getDailyProgressStorageKey("pop.x", "2026-12-01", 0),
+      JSON.stringify({
+        version: 0,
+        genreId: "pop.x",
+        date: "2026-12-01",
+        status: "won",
+        attempt: 0,
+        guesses: [
+          {
+            trackId: realTrack.id,
+            title: realTrack.title,
+            artist: realTrack.artist,
+            feedback: "correct",
+            attempt: 0,
+          },
+        ],
+        answer: realTrack,
+      }),
+    );
+    storage.setItem(
+      STATS_STORAGE_KEY,
+      JSON.stringify({ version: 1, genres: {} }),
+    );
+    storage.setItem("theme", "dark");
+    storage.setItem(
+      getDailyProgressStorageKey("pop.x", "2026-12-01"),
+      "{not json",
+    );
+    storage.setItem(
+      getDailyProgressStorageKey("pop.x", "2026-99-99"),
+      JSON.stringify({
+        version: 1,
+        genreId: "pop.x",
+        date: "2026-99-99",
+        status: "won",
+        attempt: 0,
+        guesses: [{ trackId: realTrack.id, feedback: "correct", attempt: 0 }],
+        answer: realTrack,
+      }),
+    );
+
+    expect(loadRecordCollection(storage)).toEqual([]);
+  });
+
+  it("returns an empty list for null storage", () => {
+    expect(loadRecordCollection(null)).toEqual([]);
   });
 });
