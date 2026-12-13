@@ -43,6 +43,7 @@
   --animate-dust-drift: dust-drift 24s linear infinite;
   --animate-ink-reveal: ink-reveal var(--duration-standard) var(--ease-groove) both;
   --animate-sleeve-slide: sleeve-slide var(--duration-slow) var(--ease-groove) both;
+  --animate-crate-unfold: crate-unfold var(--duration-slow) var(--ease-groove) both;
 
   @keyframes stamp-land {
     from {
@@ -129,6 +130,15 @@
       transform: translateX(0);
     }
   }
+
+  @keyframes crate-unfold {
+    from {
+      grid-template-rows: 0fr;
+    }
+    to {
+      grid-template-rows: 1fr;
+    }
+  }
 }
 
 @utility texture-paper {
@@ -196,6 +206,26 @@
   mask-position: top left, top left, 0 8px;
   mask-size: 16px 16px, 16px 16px, 100% 100%;
   mask-repeat: repeat-x, repeat-x, no-repeat;
+}
+
+@utility sleeve-tilt-forward {
+  transform: perspective(800px) rotateX(8deg) translateY(-4px);
+  transition:
+    transform var(--duration-standard) var(--ease-settle),
+    box-shadow var(--duration-standard) var(--ease-groove);
+}
+
+@utility sleeve-tilt-back {
+  transform: perspective(800px) rotateX(-8deg);
+  transition:
+    transform var(--duration-standard) var(--ease-settle),
+    box-shadow var(--duration-standard) var(--ease-groove);
+
+  @media (hover: hover) {
+    &:hover {
+      transform: perspective(800px) rotateX(-2deg) translateY(-3px);
+    }
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

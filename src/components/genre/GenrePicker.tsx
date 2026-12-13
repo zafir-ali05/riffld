@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState, type JSX } from "react";
-import type { GameMode } from "@/hooks/useGameState";
 import { getBrowserLocalStorage, loadDailyProgress } from "@/hooks/useLocalStats";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { getStaggerDelayMs } from "@/lib/motion";
@@ -63,13 +62,8 @@ export function GenrePicker({
       : null;
 
   const [openRootId, setOpenRootId] = useState<string | null>(validInitialRootId);
-  const [syncedInitialRootId, setSyncedInitialRootId] = useState<string | null>(
-    validInitialRootId,
-  );
-  const [mode, setMode] = useState<GameMode>("daily");
-  const [progressByChannel, setProgressByChannel] = useState<
-    Record<string, DailyRoundProgress>
-  >({});
+  const [syncedInitialRootId, setSyncedInitialRootId] = useState<string | null>(validInitialRootId);
+  const [progressByChannel, setProgressByChannel] = useState<Record<string, DailyRoundProgress>>({});
 
   if (validInitialRootId !== syncedInitialRootId) {
     setSyncedInitialRootId(validInitialRootId);
@@ -77,63 +71,59 @@ export function GenrePicker({
   }
 
   const browserRef = useRef<HTMLDivElement | null>(null);
+  const crateButtonRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const shouldFocusBrowserRef = useRef(false);
+  const returnFocusRootIdRef = useRef<string | null>(null);
   const prefersReducedMotion = usePrefersReducedMotion();
 
   useEffect(() => {
     const storage = getBrowserLocalStorage();
-    if (storage === null) {
-      return;
-    }
+    if (storage === null) return;
     const today = getUtcDateString();
     const nextMap: Record<string, DailyRoundProgress> = {};
     for (const root of rootGenres) {
       for (const id of collectChannelIds(root)) {
         const saved = loadDailyProgress(id, today, storage);
-        if (saved !== null) {
-          nextMap[id] = saved;
-        }
+        if (saved !== null) nextMap[id] = saved;
       }
     }
     setProgressByChannel(nextMap);
   }, [rootGenres]);
 
   useEffect(() => {
-    if (openRootId === null || !shouldFocusBrowserRef.current) {
+    if (openRootId === null) {
+      const targetRootId = returnFocusRootIdRef.current;
+      returnFocusRootIdRef.current = null;
+      if (targetRootId !== null) {
+        crateButtonRefs.current[targetRootId]?.focus();
+      }
       return;
     }
+
+    if (!shouldFocusBrowserRef.current) return;
     shouldFocusBrowserRef.current = false;
 
     const browserEl = browserRef.current;
-    if (browserEl === null) {
-      return;
-    }
+    if (browserEl === null) return;
 
     const heading = browserEl.querySelector("h2");
     if (heading instanceof HTMLElement) {
-      if (!heading.hasAttribute("tabindex")) {
-        heading.tabIndex = -1;
-      }
+      if (!heading.hasAttribute("tabindex")) heading.tabIndex = -1;
       heading.focus({ preventScroll: true });
     } else {
       browserEl.focus({ preventScroll: true });
     }
-
-    browserEl.scrollIntoView({
-      block: "nearest",
-      behavior: prefersReducedMotion ? "auto" : "smooth",
-    });
+    browserEl.scrollIntoView({ block: "nearest", behavior: prefersReducedMotion ? "auto" : "smooth" });
   }, [openRootId, prefersReducedMotion]);
 
-  if (rootGenres.length === 0) {
-    return null;
-  }
+  if (rootGenres.length === 0) return null;
 
   const activeRoot =
     openRootId !== null ? rootGenres.find((item) => item.id === openRootId) : undefined;
   const hasOpenCrate = activeRoot !== undefined;
 
   const handleToggleCrate = (rootId: string): void => {
+    returnFocusRootIdRef.current = null;
     if (openRootId === rootId) {
       shouldFocusBrowserRef.current = false;
       setOpenRootId(null);
@@ -141,6 +131,12 @@ export function GenrePicker({
     }
     shouldFocusBrowserRef.current = true;
     setOpenRootId(rootId);
+  };
+
+  const handleCloseBrowser = (): void => {
+    if (openRootId !== null) returnFocusRootIdRef.current = openRootId;
+    shouldFocusBrowserRef.current = false;
+    setOpenRootId(null);
   };
 
   return (
@@ -175,6 +171,9 @@ export function GenrePicker({
                   sticker={sticker}
                   isOpen={isOpen}
                   onOpen={() => handleToggleCrate(root.id)}
+                  buttonRef={(el) => {
+                    crateButtonRefs.current[root.id] = el;
+                  }}
                 />
               </div>
             </div>
@@ -183,12 +182,12 @@ export function GenrePicker({
       </div>
 
       {activeRoot !== undefined ? (
-        <div id="crate-browser" ref={browserRef} tabIndex={-1} className="focus:outline-none">
+        <div ref={browserRef} tabIndex={-1} className="min-w-0 focus:outline-none">
           <SubgenreDrawer
+            key={activeRoot.id}
             rootGenre={activeRoot}
-            mode={mode}
-            onModeChange={setMode}
             progressByChannel={progressByChannel}
+            onClose={handleCloseBrowser}
           />
         </div>
       ) : null}
