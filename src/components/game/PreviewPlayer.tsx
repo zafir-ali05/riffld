@@ -1,11 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState, type JSX } from "react";
-import { Play, RotateCcw, Square } from "lucide-react";
-import {
-  MAX_PREVIEW_DURATION_MS,
-  type AudioPreviewResponse,
-} from "@/types/catalog";
+import { Loader2, Play, RotateCcw, Square } from "lucide-react";
+import { MAX_PREVIEW_DURATION_MS, type AudioPreviewResponse } from "@/types/catalog";
 import { formatDurationClock } from "@/components/ui/FeedbackBadge";
 
 export interface PreviewPlayerProps {
@@ -22,89 +19,136 @@ function isAudioPreviewResponse(value: unknown): value is AudioPreviewResponse {
   );
 }
 
-export function PreviewPlayer({
-  audioTargetId,
-}: PreviewPlayerProps): JSX.Element {
+function releasePreviewMedia(
+  abortRef: { current: AbortController | null },
+  audioRef: { current: HTMLAudioElement | null },
+): void {
+  if (abortRef.current !== null) {
+    abortRef.current.abort();
+    abortRef.current = null;
+  }
+  if (audioRef.current !== null) {
+    audioRef.current.pause();
+    audioRef.current.ontimeupdate = null;
+    audioRef.current.onended = null;
+    audioRef.current.onerror = null;
+    audioRef.current.src = "";
+    audioRef.current = null;
+  }
+}
+
+export function PreviewPlayer({ audioTargetId }: PreviewPlayerProps): JSX.Element {
+  const [isLoadingPreview, setIsLoadingPreview] = useState(false);
   const [isPlayingPreview, setIsPlayingPreview] = useState(false);
   const [previewElapsedMs, setPreviewElapsedMs] = useState(0);
   const [hasError, setHasError] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const abortControllerRef = useRef<AbortController | null>(null);
 
-  useEffect(() => {
+  const stopPreview = (): void => {
+    releasePreviewMedia(abortControllerRef, audioRef);
+    setIsLoadingPreview(false);
     setIsPlayingPreview(false);
     setPreviewElapsedMs(0);
-    setHasError(false);
+  };
 
-    return () => {
-      if (audioRef.current !== null) {
-        audioRef.current.pause();
-        audioRef.current.src = "";
-        audioRef.current = null;
-      }
-    };
+  const failPreview = (): void => {
+    stopPreview();
+    setHasError(true);
+  };
+
+  const stopPreviewRef = useRef(stopPreview);
+  stopPreviewRef.current = stopPreview;
+
+  useEffect(() => {
+    setHasError(false);
+    return () => stopPreviewRef.current();
   }, [audioTargetId]);
 
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    const handleVisibilityChange = (): void => {
+      if (document.visibilityState === "hidden" || document.hidden) {
+        stopPreviewRef.current();
+      }
+    };
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    return () => document.removeEventListener("visibilitychange", handleVisibilityChange);
+  }, []);
+
   const toggleFullPreview = async (): Promise<void> => {
-    if (isPlayingPreview && audioRef.current !== null) {
-      audioRef.current.pause();
-      setIsPlayingPreview(false);
-      setPreviewElapsedMs(0);
+    if (
+      isPlayingPreview ||
+      isLoadingPreview ||
+      abortControllerRef.current !== null ||
+      audioRef.current !== null
+    ) {
+      stopPreview();
       return;
     }
+    if (!audioTargetId) return;
 
-    if (!audioTargetId) {
-      return;
-    }
-
+    const controller = new AbortController();
+    const element = new Audio();
+    abortControllerRef.current = controller;
+    audioRef.current = element;
     setHasError(false);
+    setIsLoadingPreview(true);
+    setPreviewElapsedMs(0);
+
+    const isStale = (): boolean =>
+      controller.signal.aborted ||
+      abortControllerRef.current !== controller ||
+      audioRef.current !== element;
 
     try {
-      const element = new Audio();
-      audioRef.current?.pause();
-      audioRef.current = element;
-
-      const res = await fetch(`/api/audio/${encodeURIComponent(audioTargetId)}`);
-      if (!res.ok) {
-        setHasError(true);
-        return;
-      }
+      const res = await fetch(`/api/audio/${encodeURIComponent(audioTargetId)}`, {
+        signal: controller.signal,
+      });
+      if (isStale()) return;
+      if (!res.ok) return failPreview();
 
       const data: unknown = await res.json();
-      if (!isAudioPreviewResponse(data)) {
-        setHasError(true);
-        return;
-      }
+      if (isStale()) return;
+      if (!isAudioPreviewResponse(data)) return failPreview();
 
       element.src = data.previewUrl;
       element.ontimeupdate = () => {
-        const ms = Math.min(
-          MAX_PREVIEW_DURATION_MS,
-          Math.round(element.currentTime * 1000),
+        if (audioRef.current !== element) return;
+        setPreviewElapsedMs(
+          Math.min(MAX_PREVIEW_DURATION_MS, Math.round(element.currentTime * 1000)),
         );
-        setPreviewElapsedMs(ms);
       };
       element.onended = () => {
-        setIsPlayingPreview(false);
-        setPreviewElapsedMs(0);
+        if (audioRef.current === element) stopPreview();
       };
       element.onerror = () => {
-        setIsPlayingPreview(false);
-        setHasError(true);
+        if (audioRef.current === element) failPreview();
       };
 
       await element.play();
+      if (isStale()) {
+        element.pause();
+        element.src = "";
+        return;
+      }
+      abortControllerRef.current = null;
+      setIsLoadingPreview(false);
       setIsPlayingPreview(true);
     } catch {
-      setIsPlayingPreview(false);
-      setHasError(true);
+      if (controller.signal.aborted || abortControllerRef.current !== controller) return;
+      failPreview();
     }
   };
 
-  const progressPercent = Math.min(
-    100,
-    Math.round((previewElapsedMs / MAX_PREVIEW_DURATION_MS) * 100),
-  );
+  const progressPercent = Math.min(100, Math.round((previewElapsedMs / MAX_PREVIEW_DURATION_MS) * 100));
   const elapsedSec = Math.round(previewElapsedMs / 1000);
+  const isActive = isPlayingPreview || isLoadingPreview;
+  const buttonStyle = hasError
+    ? "bg-stamp-red text-paper hover:bg-label-red"
+    : isPlayingPreview
+      ? "bg-label-red text-paper hover:bg-stamp-red"
+      : "bg-mustard text-ink hover:bg-paper";
 
   return (
     <div className="rounded-xl border-2 border-ink bg-paper-dark/65 px-3.5 py-2.5 text-ink">
@@ -112,43 +156,22 @@ export function PreviewPlayer({
         <button
           type="button"
           disabled={!audioTargetId}
-          onClick={() => {
-            void toggleFullPreview();
-          }}
-          aria-label={
-            hasError
-              ? "Retry preview"
-              : isPlayingPreview
-                ? "Stop preview"
-                : "Play 30s preview"
-          }
-          className={`pressable flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 border-ink disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink ${
-            hasError
-              ? "bg-stamp-red text-paper hover:bg-label-red"
-              : isPlayingPreview
-                ? "bg-label-red text-paper hover:bg-stamp-red"
-                : "bg-mustard text-ink hover:bg-paper"
-          }`}
+          onClick={() => void toggleFullPreview()}
+          aria-label={hasError ? "Retry preview" : isActive ? "Stop preview" : "Play 30s preview"}
+          className={`pressable flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 border-ink disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink ${buttonStyle}`}
         >
-          {hasError ? (
-            <RotateCcw className="h-4 w-4" aria-hidden="true" />
-          ) : isPlayingPreview ? (
-            <Square className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
-          ) : (
-            <Play className="ml-0.5 h-3.5 w-3.5 fill-current" aria-hidden="true" />
-          )}
+          {hasError ? <RotateCcw className="h-4 w-4" aria-hidden="true" />
+            : isLoadingPreview ? <Loader2 className="h-4 w-4 motion-safe:animate-spin" aria-hidden="true" />
+            : isPlayingPreview ? <Square className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
+            : <Play className="ml-0.5 h-3.5 w-3.5 fill-current" aria-hidden="true" />}
         </button>
 
         {hasError ? (
           <div role="alert" className="flex min-w-0 flex-1 items-center justify-between gap-2">
-            <span className="truncate font-mono text-xs font-bold text-stamp-red">
-              Preview unavailable
-            </span>
+            <span className="truncate font-mono text-xs font-bold text-stamp-red">Preview unavailable</span>
             <button
               type="button"
-              onClick={() => {
-                void toggleFullPreview();
-              }}
+              onClick={() => void toggleFullPreview()}
               className="shrink-0 font-mono text-xs font-bold uppercase underline text-ink hover:text-label-red focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
             >
               Retry
@@ -157,19 +180,12 @@ export function PreviewPlayer({
         ) : (
           <>
             <div
-              role="progressbar"
-              aria-label="30-second preview progress"
-              aria-valuemin={0}
-              aria-valuemax={30}
-              aria-valuenow={elapsedSec}
+              role="progressbar" aria-label="30-second preview progress"
+              aria-valuemin={0} aria-valuemax={30} aria-valuenow={elapsedSec}
               className="h-2 flex-1 overflow-hidden rounded-full border border-ink bg-paper"
             >
-              <div
-                style={{ width: `${progressPercent}%` }}
-                className="h-full bg-label-red transition-[width] duration-150"
-              />
+              <div style={{ width: `${progressPercent}%` }} className="h-full bg-label-red transition-[width] duration-(--duration-quick)" />
             </div>
-
             <span className="shrink-0 font-mono text-xs font-bold text-ink-muted">
               {formatDurationClock(previewElapsedMs)} / 0:30
             </span>
