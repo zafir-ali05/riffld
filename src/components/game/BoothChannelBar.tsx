@@ -49,6 +49,7 @@ export function BoothChannelBar({
   const [isPickerOpen, setIsPickerOpen] = useState(validInitialRoot !== undefined);
   const [pickerFilter, setPickerFilter] = useState<CrateFilter>("all");
   const [pickerRootId, setPickerRootId] = useState<string | undefined>(validInitialRoot);
+  const [openNonce, setOpenNonce] = useState(0);
   const [syncedInitialRoot, setSyncedInitialRoot] = useState<string | undefined>(
     validInitialRoot,
   );
@@ -61,6 +62,7 @@ export function BoothChannelBar({
     if (validInitialRoot !== undefined) {
       setPickerFilter("all");
       setPickerRootId(validInitialRoot);
+      setOpenNonce((n) => n + 1);
       setIsPickerOpen(true);
     }
   }
@@ -79,6 +81,7 @@ export function BoothChannelBar({
   const openPicker = (filter: CrateFilter): void => {
     setPickerFilter(filter);
     setPickerRootId(filter === "all" && rootId !== "all" ? rootId : undefined);
+    setOpenNonce((n) => n + 1);
     setIsPickerOpen(true);
   };
 
@@ -145,6 +148,7 @@ export function BoothChannelBar({
         activeChannelId={channelId}
         initialRootId={pickerRootId}
         initialFilter={pickerFilter}
+        openNonce={openNonce}
         onSelectAllGenres={isAllGenres ? () => setIsPickerOpen(false) : undefined}
       />
     </>

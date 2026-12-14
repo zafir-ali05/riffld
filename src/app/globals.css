@@ -53,7 +53,6 @@
   --animate-dust-drift: dust-drift 24s linear infinite;
   --animate-ink-reveal: ink-reveal var(--duration-standard) var(--ease-groove) both;
   --animate-sleeve-slide: sleeve-slide var(--duration-slow) var(--ease-groove) both;
-  --animate-crate-unfold: crate-unfold var(--duration-slow) var(--ease-groove) both;
   --animate-panel-glide-right: panel-glide-right 240ms var(--ease-out-quart) both;
   --animate-panel-glide-left: panel-glide-left 240ms var(--ease-out-quart) both;
   --animate-bar-grow: bar-grow 420ms var(--ease-out-quart) both;
@@ -141,15 +140,6 @@
     }
     to {
       transform: translateX(0);
-    }
-  }
-
-  @keyframes crate-unfold {
-    from {
-      grid-template-rows: 0fr;
-    }
-    to {
-      grid-template-rows: 1fr;
     }
   }
 

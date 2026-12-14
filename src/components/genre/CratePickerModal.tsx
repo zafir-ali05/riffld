@@ -14,6 +14,7 @@ export interface CratePickerModalProps {
   activeChannelId?: string;
   initialRootId?: string;
   initialFilter?: CrateFilter;
+  openNonce?: number;
   onSelectAllGenres?: () => void;
 }
 
@@ -25,6 +26,7 @@ export function CratePickerModal({
   activeChannelId,
   initialRootId,
   initialFilter,
+  openNonce,
   onSelectAllGenres,
 }: CratePickerModalProps): JSX.Element {
   const titleId = useId();
@@ -59,9 +61,11 @@ export function CratePickerModal({
       titleId={titleId}
       headerText="Record crates"
       maxWidthClass="max-w-2xl"
+      variant="drawer"
     >
       <div className="mt-4">
         <GenrePicker
+          key={openNonce}
           rootGenres={rootGenres}
           totalTracks={totalTracks}
           activeChannelId={activeChannelId}

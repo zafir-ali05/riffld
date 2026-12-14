@@ -16,6 +16,7 @@ export interface SubgenreDrawerProps {
   onClose: () => void;
   filter?: CrateFilter;
   activeChannelId?: string;
+  slideDir?: -1 | 0 | 1;
 }
 
 const PALETTE_BG: Record<SleevePalette["background"], string> = {
@@ -32,11 +33,7 @@ function formatRecords(count: number): string {
 }
 
 export function SubgenreDrawer({
-  rootGenre,
-  progressByChannel,
-  onClose,
-  filter = "all",
-  activeChannelId,
+  rootGenre, progressByChannel, onClose, filter = "all", activeChannelId, slideDir = 0,
 }: SubgenreDrawerProps): JSX.Element {
   const headingId = useId();
   const sleeveRefs = useRef<Record<string, HTMLButtonElement | null>>({});
@@ -52,6 +49,11 @@ export function SubgenreDrawer({
   const [selectedSubId, setSelectedSubId] = useState<string | null>(
     () => matchingActiveSub?.id ?? visibleSubgenres[0]?.id ?? null,
   );
+  const [syncedRootId, setSyncedRootId] = useState<string>(rootGenre.id);
+  if (rootGenre.id !== syncedRootId) {
+    setSyncedRootId(rootGenre.id);
+    setSelectedSubId(matchingActiveSub?.id ?? visibleSubgenres[0]?.id ?? null);
+  }
 
   const selectedSub = visibleSubgenres.find((sub) => sub.id === selectedSubId) ?? matchingActiveSub ?? visibleSubgenres[0];
   const rawMicros: readonly MicroChannelItem[] = selectedSub === undefined
@@ -75,22 +77,25 @@ export function SubgenreDrawer({
     nextBtn?.scrollIntoView({ inline: "nearest", block: "nearest", behavior: prefersReducedMotion ? "auto" : "smooth" });
   };
 
+  const slideClass = slideDir > 0
+    ? "animate-panel-glide-right motion-reduce:animate-none"
+    : slideDir < 0 ? "animate-panel-glide-left motion-reduce:animate-none" : "";
+
   return (
-    <div className="grid min-w-0 animate-crate-unfold grid-rows-[1fr]">
-      <div className="min-h-0 min-w-0 overflow-hidden">
-        <section
-          id="crate-browser"
-          role="region"
-          aria-labelledby={headingId}
-          onKeyDown={(event) => {
-            if (event.key !== "Escape") return;
-            event.preventDefault();
-            event.stopPropagation();
-            event.nativeEvent.stopImmediatePropagation();
-            onClose();
-          }}
-          className="min-w-0 rounded-xl border border-ink/15 texture-kraft p-3.5 text-ink shadow-md sm:p-4"
-        >
+    <section
+      id="crate-browser"
+      role="region"
+      aria-labelledby={headingId}
+      onKeyDown={(event) => {
+        if (event.key !== "Escape") return;
+        event.preventDefault();
+        event.stopPropagation();
+        event.nativeEvent.stopImmediatePropagation();
+        onClose();
+      }}
+      className="min-w-0 overflow-hidden rounded-xl border border-ink/15 texture-kraft p-3.5 text-ink shadow-md sm:p-4"
+    >
+      <div key={rootGenre.id} className={slideClass}>
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
               <div className="font-mono text-[11px] uppercase tracking-wider text-ink/85">
@@ -100,11 +105,7 @@ export function SubgenreDrawer({
                 {rootGenre.name}
               </h2>
             </div>
-            <button
-              type="button"
-              onClick={onClose}
-              className="pressable inline-flex shrink-0 items-center gap-1 rounded-lg border border-ink/15 bg-sheet px-2.5 py-1.5 font-label text-xs font-medium text-ink hover:border-ink/30 hover:bg-paper-dark/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-            >
+            <button type="button" onClick={onClose} className="pressable inline-flex shrink-0 items-center gap-1 rounded-lg border border-ink/15 bg-sheet px-2.5 py-1.5 font-label text-xs font-medium text-ink hover:border-ink/30 hover:bg-paper-dark/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink">
               <X className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Close</span>
             </button>
@@ -131,7 +132,7 @@ export function SubgenreDrawer({
                   const isSelected = selectedSub?.id === sub.id;
                   const design = getSleeveDesign(sub.id);
                   return (
-                    <div key={sub.id} style={{ animationDelay: `${getStaggerDelayMs(index, 55, 440)}ms` }} className="shrink-0 snap-start animate-rise-in">
+                    <div key={sub.id} style={{ animationDelay: `${getStaggerDelayMs(index, 28, 168)}ms`, animationDuration: "280ms" }} className="shrink-0 snap-start animate-rise-in motion-reduce:animate-none">
                       <button
                         ref={(el) => { sleeveRefs.current[sub.id] = el; }}
                         type="button"
@@ -144,7 +145,7 @@ export function SubgenreDrawer({
                       >
                         <div className="flex w-full items-center justify-between gap-1">
                           <span aria-hidden="true" className={`h-1.5 w-6 rounded-xs ${PALETTE_ACCENT[design.palette.accent]}`} />
-                          <span className="font-mono text-[10px] tracking-wider opacity-85">{design.catalogNumber}</span>
+                          <span className="font-mono text-[10px] tracking-wider">{design.catalogNumber}</span>
                         </div>
                         <span className="line-clamp-3 font-display text-xs leading-tight sm:text-sm">{sub.name}</span>
                         <div className="flex w-full items-center justify-between gap-1 font-mono text-[10px]">
@@ -160,7 +161,7 @@ export function SubgenreDrawer({
           ) : null}
 
           {selectedSub !== undefined ? (
-            <div className="mt-2 border-t border-ink/15 pt-3">
+            <div key={selectedSub.id} style={{ animationDuration: "200ms" }} className="mt-2 border-t border-ink/15 pt-3 animate-paper-in motion-reduce:animate-none">
               <div className="flex flex-wrap items-center justify-between gap-2.5">
                 <div>
                   <h3 className="font-display text-base font-medium leading-tight text-ink sm:text-lg">{selectedSub.name}</h3>
@@ -191,8 +192,7 @@ export function SubgenreDrawer({
               ) : null}
             </div>
           ) : null}
-        </section>
       </div>
-    </div>
+    </section>
   );
 }

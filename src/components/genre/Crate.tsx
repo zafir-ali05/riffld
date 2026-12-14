@@ -83,7 +83,7 @@ export function Crate({
 }: CrateProps): JSX.Element {
   const design = getSleeveDesign(root.id);
   const stateClass = isOpen
-    ? "border-ink/40 ring-2 ring-mustard/80 shadow-md"
+    ? "border-brass/65 ring-1 ring-brass/50 shadow-lg"
     : isActive
       ? "border-ink/30 ring-1 ring-ink/20"
       : "border-ink/15";
@@ -102,13 +102,19 @@ export function Crate({
         className="relative mx-2 mt-2 h-11 overflow-hidden rounded-t-md border-x border-t border-ink/15 bg-kraft-dark/65 shadow-inner"
       >
         <span
-          className={`absolute inset-x-4 top-1.5 h-12 -rotate-1 rounded-t-xs border border-ink/15 shadow-xs transition-transform duration-(--duration-standard) ease-groove group-hover:-translate-y-1.5 ${PALETTE_INK_BG_CLASS[design.palette.ink]}`}
+          className={`absolute inset-x-4 top-1.5 h-12 rounded-t-xs border border-ink/15 shadow-xs transition-transform duration-320 ease-(--ease-out-quart) motion-reduce:transition-none ${
+            isOpen ? "-translate-y-3 -rotate-3" : "-rotate-1 group-hover:-translate-y-1.5"
+          } ${PALETTE_INK_BG_CLASS[design.palette.ink]}`}
         />
         <span
-          className={`absolute inset-x-3 top-2.5 h-12 rotate-1 rounded-t-xs border border-ink/15 shadow-xs transition-transform duration-(--duration-standard) ease-groove group-hover:-translate-y-1 ${PALETTE_ACCENT_BG_CLASS[design.palette.accent]}`}
+          className={`absolute inset-x-3 top-2.5 h-12 rounded-t-xs border border-ink/15 shadow-xs transition-transform duration-320 ease-(--ease-out-quart) motion-reduce:transition-none ${
+            isOpen ? "-translate-y-2 rotate-2" : "rotate-1 group-hover:-translate-y-1"
+          } ${PALETTE_ACCENT_BG_CLASS[design.palette.accent]}`}
         />
         <span
-          className={`absolute inset-x-2 top-3.5 flex h-12 -rotate-0.5 items-start justify-between rounded-t-xs border border-ink/15 px-1.5 pt-1 shadow-sm transition-transform duration-(--duration-standard) ease-groove group-hover:-translate-y-0.5 ${PALETTE_BG_CLASS[design.palette.background]}`}
+          className={`absolute inset-x-2 top-3.5 flex h-12 items-start justify-between rounded-t-xs border border-ink/15 px-1.5 pt-1 shadow-sm transition-transform duration-320 ease-(--ease-out-quart) motion-reduce:transition-none ${
+            isOpen ? "-translate-y-1 rotate-0" : "-rotate-0.5 group-hover:-translate-y-0.5"
+          } ${PALETTE_BG_CLASS[design.palette.background]}`}
         >
           <span
             className={`h-0.5 w-5 rounded-xs ${PALETTE_ACCENT_BG_CLASS[design.palette.accent]}`}
