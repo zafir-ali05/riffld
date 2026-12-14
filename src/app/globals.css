@@ -5,30 +5,34 @@
   --duration-standard: 480ms;
   --duration-slow: 900ms;
   --duration-cinematic: 1600ms;
+  --duration-panel: 340ms;
+  --duration-exit: 210ms;
 }
 
 @theme {
-  --color-paper: #F5F1E8;
-  --color-paper-dark: #EAE3D3;
-  --color-sheet: #FCF9F2;
-  --color-desk: #EFE9DC;
-  --color-kraft: #D8C7AE;
-  --color-kraft-dark: #B7A284;
-  --color-ink: #191714;
-  --color-ink-muted: #625B52;
-  --color-vinyl: #131211;
-  --color-vinyl-groove: #252320;
-  --color-wood: #5A3E2B;
-  --color-wood-dark: #362317;
-  --color-metal: #D8D6D0;
-  --color-metal-dark: #9B978F;
-  --color-brass: #A68341;
-  --color-label-red: #A8382B;
-  --color-mustard: #B8862D;
-  --color-teal: #235B59;
-  --color-stamp-green: #1D633E;
-  --color-stamp-blue: #33516B;
-  --color-stamp-red: #9E2D26;
+  --color-paper: #141311;
+  --color-desk: #1A1815;
+  --color-paper-dark: #0D0C0B;
+  --color-sheet: #1F1D1A;
+  --color-kraft: #29231D;
+  --color-kraft-dark: #171310;
+  --color-ink: #EFE9DD;
+  --color-ink-muted: #A69E91;
+  --color-vinyl: #090808;
+  --color-vinyl-groove: #1D1B18;
+  --color-wood: #4A3222;
+  --color-wood-dark: #261810;
+  --color-metal: #322E2A;
+  --color-metal-dark: #1B1916;
+  --color-brass: #CCA052;
+  --color-label-red: #DE6152;
+  --color-mustard: #D6A34C;
+  --color-teal: #2D706B;
+  --color-stamp-green: #4FC78D;
+  --color-stamp-blue: #72A9D4;
+  --color-stamp-red: #E57167;
+  --color-shadow: #040403;
+  --color-highlight: #FFF6E5;
 
   --font-display: var(--font-newsreader), Georgia, serif;
   --font-label: var(--font-dm-sans), system-ui, sans-serif;
@@ -38,6 +42,8 @@
   --ease-lift: cubic-bezier(0.55, 0, 0.8, 0.25);
   --ease-drift: cubic-bezier(0.45, 0, 0.55, 1);
   --ease-settle: cubic-bezier(0.34, 1.3, 0.64, 1);
+  --ease-out-quart: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-quad: cubic-bezier(0.32, 0, 0.67, 0);
 
   --animate-stamp-land: stamp-land var(--duration-standard) var(--ease-settle) both;
   --animate-paper-in: paper-in var(--duration-slow) var(--ease-groove) both;
@@ -48,6 +54,9 @@
   --animate-ink-reveal: ink-reveal var(--duration-standard) var(--ease-groove) both;
   --animate-sleeve-slide: sleeve-slide var(--duration-slow) var(--ease-groove) both;
   --animate-crate-unfold: crate-unfold var(--duration-slow) var(--ease-groove) both;
+  --animate-panel-glide-right: panel-glide-right 240ms var(--ease-out-quart) both;
+  --animate-panel-glide-left: panel-glide-left 240ms var(--ease-out-quart) both;
+  --animate-bar-grow: bar-grow 420ms var(--ease-out-quart) both;
 
   @keyframes stamp-land {
     from {
@@ -143,14 +152,46 @@
       grid-template-rows: 1fr;
     }
   }
+
+  @keyframes panel-glide-right {
+    from {
+      opacity: 0;
+      transform: translate3d(16px, 0, 0);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  @keyframes panel-glide-left {
+    from {
+      opacity: 0;
+      transform: translate3d(-16px, 0, 0);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  @keyframes bar-grow {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
 }
 
 @utility surface-sheet {
   background-color: var(--color-sheet);
-  border: 1px solid color-mix(in srgb, var(--color-ink) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-ink) 12%, transparent);
   box-shadow:
-    0 1px 2px color-mix(in srgb, var(--color-ink) 6%, transparent),
-    0 8px 24px -6px color-mix(in srgb, var(--color-ink) 9%, transparent);
+    inset 0 1px 0 color-mix(in srgb, var(--color-highlight) 6%, transparent),
+    0 2px 5px color-mix(in srgb, var(--color-shadow) 45%, transparent),
+    0 16px 36px -8px color-mix(in srgb, var(--color-shadow) 60%, transparent);
 }
 
 @utility surface-walnut {
@@ -158,30 +199,30 @@
   background-image:
     linear-gradient(
       180deg,
-      color-mix(in srgb, var(--color-sheet) 7%, transparent) 0%,
-      transparent 14%,
-      transparent 86%,
-      color-mix(in srgb, var(--color-wood-dark) 40%, transparent) 100%
+      color-mix(in srgb, var(--color-highlight) 6%, transparent) 0%,
+      transparent 16%,
+      transparent 84%,
+      color-mix(in srgb, var(--color-shadow) 45%, transparent) 100%
     ),
     repeating-linear-gradient(
       90deg,
-      color-mix(in srgb, var(--color-wood-dark) 22%, transparent) 0px,
-      color-mix(in srgb, var(--color-wood-dark) 22%, transparent) 1px,
+      color-mix(in srgb, var(--color-wood-dark) 40%, transparent) 0px,
+      color-mix(in srgb, var(--color-wood-dark) 40%, transparent) 1px,
       transparent 1px,
       transparent 14px
     ),
     repeating-linear-gradient(
       88deg,
-      color-mix(in srgb, var(--color-kraft) 5%, transparent) 0px,
-      color-mix(in srgb, var(--color-kraft) 5%, transparent) 2px,
+      color-mix(in srgb, var(--color-kraft) 12%, transparent) 0px,
+      color-mix(in srgb, var(--color-kraft) 12%, transparent) 2px,
       transparent 2px,
       transparent 23px
     );
   box-shadow:
-    inset 0 1px 0 color-mix(in srgb, var(--color-sheet) 14%, transparent),
-    inset 0 -1px 0 color-mix(in srgb, var(--color-ink) 35%, transparent),
-    0 14px 32px -10px color-mix(in srgb, var(--color-ink) 28%, transparent),
-    0 4px 10px -2px color-mix(in srgb, var(--color-ink) 16%, transparent);
+    inset 0 1px 0 color-mix(in srgb, var(--color-highlight) 9%, transparent),
+    inset 0 -1px 0 color-mix(in srgb, var(--color-shadow) 55%, transparent),
+    0 14px 32px -10px color-mix(in srgb, var(--color-shadow) 65%, transparent),
+    0 4px 10px -2px color-mix(in srgb, var(--color-shadow) 45%, transparent);
 }
 
 @utility surface-aluminum {
@@ -189,66 +230,48 @@
   background-image:
     linear-gradient(
       135deg,
-      color-mix(in srgb, var(--color-sheet) 48%, transparent) 0%,
+      color-mix(in srgb, var(--color-highlight) 10%, transparent) 0%,
       transparent 45%,
-      color-mix(in srgb, var(--color-metal-dark) 28%, transparent) 100%
+      color-mix(in srgb, var(--color-metal-dark) 45%, transparent) 100%
     ),
     repeating-linear-gradient(
       0deg,
-      color-mix(in srgb, var(--color-sheet) 18%, transparent) 0px,
-      color-mix(in srgb, var(--color-sheet) 18%, transparent) 1px,
-      color-mix(in srgb, var(--color-metal-dark) 10%, transparent) 1px,
-      color-mix(in srgb, var(--color-metal-dark) 10%, transparent) 2px
+      color-mix(in srgb, var(--color-highlight) 6%, transparent) 0px,
+      color-mix(in srgb, var(--color-highlight) 6%, transparent) 1px,
+      color-mix(in srgb, var(--color-shadow) 25%, transparent) 1px,
+      color-mix(in srgb, var(--color-shadow) 25%, transparent) 2px
     );
-  border: 1px solid color-mix(in srgb, var(--color-ink) 18%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-ink) 16%, transparent);
   box-shadow:
-    inset 0 1px 0 color-mix(in srgb, var(--color-sheet) 65%, transparent),
-    inset 0 -1px 0 color-mix(in srgb, var(--color-metal-dark) 40%, transparent),
-    0 1px 3px color-mix(in srgb, var(--color-ink) 10%, transparent);
+    inset 0 1px 0 color-mix(in srgb, var(--color-highlight) 12%, transparent),
+    inset 0 -1px 0 color-mix(in srgb, var(--color-shadow) 45%, transparent),
+    0 2px 6px color-mix(in srgb, var(--color-shadow) 50%, transparent);
 }
 
 @utility texture-paper {
   background-color: var(--color-paper);
-  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27180%27%20height%3D%27180%27%3E%3Cfilter%20id%3D%27n%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%270.9%27%20numOctaves%3D%272%27%20stitchTiles%3D%27stitch%27%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D%27100%25%27%20height%3D%27100%25%27%20filter%3D%27url(%23n)%27%20opacity%3D%270.035%27%2F%3E%3C%2Fsvg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27180%27%20height%3D%27180%27%3E%3Cfilter%20id%3D%27n%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%270.9%27%20numOctaves%3D%272%27%20stitchTiles%3D%27stitch%27%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D%27100%25%27%20height%3D%27100%25%27%20filter%3D%27url(%23n)%27%20opacity%3D%270.028%27%2F%3E%3C%2Fsvg%3E");
 }
 
 @utility texture-kraft {
   background-color: var(--color-kraft);
-  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27180%27%20height%3D%27180%27%3E%3Cfilter%20id%3D%27n%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%270.9%27%20numOctaves%3D%272%27%20stitchTiles%3D%27stitch%27%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D%27100%25%27%20height%3D%27100%25%27%20filter%3D%27url(%23n)%27%20opacity%3D%270.05%27%2F%3E%3C%2Fsvg%3E");
-}
-
-@utility texture-wood {
-  background-color: var(--color-wood);
-  background-image:
-    repeating-linear-gradient(
-      90deg,
-      rgba(20, 12, 8, 0.14) 0px,
-      rgba(20, 12, 8, 0.14) 2px,
-      transparent 2px,
-      transparent 18px
-    ),
-    repeating-linear-gradient(
-      88deg,
-      rgba(255, 226, 184, 0.04) 0px,
-      rgba(255, 226, 184, 0.04) 3px,
-      transparent 3px,
-      transparent 29px
-    );
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27180%27%20height%3D%27180%27%3E%3Cfilter%20id%3D%27n%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%270.9%27%20numOctaves%3D%272%27%20stitchTiles%3D%27stitch%27%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D%27100%25%27%20height%3D%27100%25%27%20filter%3D%27url(%23n)%27%20opacity%3D%270.036%27%2F%3E%3C%2Fsvg%3E");
 }
 
 @utility ambient-lamp {
   background: radial-gradient(
-    ellipse 85% 55% at 50% 0%,
-    color-mix(in srgb, var(--color-sheet) 75%, transparent) 0%,
-    color-mix(in srgb, var(--color-desk) 45%, transparent) 55%,
+    ellipse 85% 52% at 50% -6%,
+    color-mix(in srgb, var(--color-brass) 14%, transparent) 0%,
+    color-mix(in srgb, var(--color-wood) 12%, transparent) 46%,
     transparent 100%
   );
 }
 
 @utility pressable {
   box-shadow:
-    0 1px 2px color-mix(in srgb, var(--color-ink) 12%, transparent),
-    0 3px 8px -2px color-mix(in srgb, var(--color-ink) 10%, transparent);
+    inset 0 1px 0 color-mix(in srgb, var(--color-highlight) 8%, transparent),
+    0 1px 2px color-mix(in srgb, var(--color-shadow) 45%, transparent),
+    0 4px 10px -2px color-mix(in srgb, var(--color-shadow) 40%, transparent);
   transition:
     transform var(--duration-quick) var(--ease-groove),
     box-shadow var(--duration-quick) var(--ease-groove);
@@ -257,14 +280,15 @@
     &:hover:not(:disabled) {
       transform: translateY(-1px);
       box-shadow:
-        0 2px 4px color-mix(in srgb, var(--color-ink) 14%, transparent),
-        0 6px 14px -3px color-mix(in srgb, var(--color-ink) 12%, transparent);
+        inset 0 1px 0 color-mix(in srgb, var(--color-highlight) 8%, transparent),
+        0 2px 4px color-mix(in srgb, var(--color-shadow) 50%, transparent),
+        0 8px 16px -3px color-mix(in srgb, var(--color-shadow) 50%, transparent);
     }
   }
 
   &:active:not(:disabled) {
     transform: translateY(1px);
-    box-shadow: 0 1px 1px color-mix(in srgb, var(--color-ink) 12%, transparent);
+    box-shadow: 0 1px 2px color-mix(in srgb, var(--color-shadow) 45%, transparent);
   }
 }
 

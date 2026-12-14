@@ -30,7 +30,7 @@ const MODIFIER_KEYS = new Set(["Shift", "Control", "Alt", "Meta", "CapsLock"]);
 
 const DISC_SHEEN_STYLE: CSSProperties = {
   backgroundImage:
-    "conic-gradient(from 28deg at 50% 50%, transparent 0deg, color-mix(in srgb, var(--color-sheet) 15%, transparent) 22deg, color-mix(in srgb, var(--color-sheet) 4%, transparent) 46deg, transparent 70deg, transparent 180deg, color-mix(in srgb, var(--color-sheet) 13%, transparent) 202deg, color-mix(in srgb, var(--color-sheet) 3%, transparent) 226deg, transparent 250deg, transparent 360deg)",
+    "conic-gradient(from 28deg at 50% 50%, transparent 0deg, color-mix(in srgb, var(--color-highlight) 15%, transparent) 22deg, color-mix(in srgb, var(--color-highlight) 4%, transparent) 46deg, transparent 70deg, transparent 180deg, color-mix(in srgb, var(--color-highlight) 13%, transparent) 202deg, color-mix(in srgb, var(--color-highlight) 3%, transparent) 226deg, transparent 250deg, transparent 360deg)",
   maskImage:
     "radial-gradient(circle at 50% 50%, transparent 0%, transparent 34%, black 35.5%, black 95%, transparent 96%)",
   WebkitMaskImage:
@@ -47,18 +47,18 @@ function FinaleDiscSvg(): JSX.Element {
   return (
     <div className="relative h-full w-full">
       <svg viewBox="0 0 200 200" aria-hidden="true" className="h-full w-full drop-shadow-lg">
-        <circle cx="100" cy="100" r="96" strokeWidth="1.2" className="fill-vinyl stroke-metal-dark/70" />
+        <circle cx="100" cy="100" r="96" strokeWidth="1.2" className="fill-vinyl stroke-ink/20" />
         {[82, 68, 54].map((r) => (
-          <circle key={r} cx="100" cy="100" r={r} fill="none" strokeWidth="1" className="stroke-vinyl-groove" />
+          <circle key={r} cx="100" cy="100" r={r} fill="none" strokeWidth="1" className="stroke-ink/12" />
         ))}
-        <circle cx="100" cy="100" r="42" fill="none" strokeWidth="0.7" className="stroke-paper/15" />
-        <circle cx="100" cy="100" r="34" strokeWidth="0.8" className="fill-paper stroke-ink/50" />
+        <circle cx="100" cy="100" r="42" fill="none" strokeWidth="0.7" className="stroke-highlight/15" />
+        <circle cx="100" cy="100" r="34" strokeWidth="0.8" className="fill-sheet stroke-ink/25" />
         <path d="M 67.47 92 A 33.5 33.5 0 0 1 132.53 92 Z" className="fill-label-red" />
         <circle cx="100" cy="100" r="31" fill="none" strokeWidth="0.5" className="stroke-ink/20" />
         <text x="100" y="85" textAnchor="middle" className="fill-paper font-display text-[9px] tracking-[0.18em]">RIFFLD</text>
         <text x="100" y="116" textAnchor="middle" className="fill-ink font-mono text-[5.5px] font-semibold tracking-widest">33⅓ RPM</text>
-        <circle cx="100" cy="100" r="3.8" strokeWidth="0.7" className="fill-metal stroke-ink/55" />
-        <circle cx="100" cy="100" r="1.4" className="fill-ink/80" />
+        <circle cx="100" cy="100" r="3.8" strokeWidth="0.7" className="fill-metal stroke-shadow/60" />
+        <circle cx="100" cy="100" r="1.4" className="fill-shadow/85" />
       </svg>
       <div className="pointer-events-none absolute inset-0 rounded-full" style={DISC_SHEEN_STYLE} />
     </div>
@@ -163,12 +163,12 @@ export function RoundFinale({ status, answer, onComplete }: RoundFinaleProps): J
                   <FinaleDiscSvg />
                 </div>
                 <svg viewBox="0 0 100 100" className="pointer-events-none absolute inset-0 h-full w-full overflow-visible">
-                  <circle cx="91" cy="68" r="2.8" className="fill-vinyl stroke-metal-dark/70" strokeWidth="0.8" />
-                  <circle cx="84" cy="22" r="5" className="fill-metal stroke-ink/50" strokeWidth="1" />
+                  <circle cx="91" cy="68" r="2.8" className="fill-vinyl stroke-ink/25" strokeWidth="0.8" />
+                  <circle cx="84" cy="22" r="5" className="fill-metal stroke-shadow/60" strokeWidth="1" />
                   <g style={{ transformOrigin: "84px 22px", transformBox: "view-box", transform: `rotate(${hasEntered ? TONEARM_REST_DEG : 14}deg)`, transition: `transform ${COAST_MS}ms var(--ease-settle)` }}>
                     <line x1="84" y1="22" x2="64" y2="74" strokeWidth="2.6" strokeLinecap="round" className="stroke-metal-dark" />
-                    <line x1="83.6" y1="22" x2="63.6" y2="74" strokeWidth="1" strokeLinecap="round" className="stroke-sheet/70" />
-                    <rect x="59" y="70" width="7" height="10" rx="1" className="fill-metal stroke-ink/55" strokeWidth="0.8" />
+                    <line x1="83.6" y1="22" x2="63.6" y2="74" strokeWidth="1" strokeLinecap="round" className="stroke-highlight/45" />
+                    <rect x="59" y="70" width="7" height="10" rx="1" className="fill-metal stroke-shadow/60" strokeWidth="0.8" />
                   </g>
                 </svg>
               </div>

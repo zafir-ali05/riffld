@@ -48,12 +48,12 @@ export function TonearmSvg({
         <linearGradient id={metalId} x1="0%" y1="0%" x2="100%" y2="0%">
           <stop offset="0%" stopColor="var(--color-metal-dark)" />
           <stop offset="35%" stopColor="var(--color-metal)" />
-          <stop offset="54%" stopColor="var(--color-sheet)" stopOpacity="0.95" />
+          <stop offset="54%" stopColor="var(--color-highlight)" stopOpacity="0.45" />
           <stop offset="80%" stopColor="var(--color-metal)" />
           <stop offset="100%" stopColor="var(--color-metal-dark)" />
         </linearGradient>
         <linearGradient id={bevelId} x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="var(--color-sheet)" stopOpacity="0.85" />
+          <stop offset="0%" stopColor="var(--color-highlight)" stopOpacity="0.35" />
           <stop offset="45%" stopColor="var(--color-metal)" />
           <stop offset="100%" stopColor="var(--color-metal-dark)" />
         </linearGradient>
@@ -63,56 +63,56 @@ export function TonearmSvg({
         <g key={`${cx}-${cy}`}>
           <circle
             cx={cx} cy={cy} r={2.6}
-            fill={`url(#${bevelId})`} strokeWidth={0.5} className="stroke-ink/50"
+            fill={`url(#${bevelId})`} strokeWidth={0.5} className="stroke-shadow/65"
           />
           <line
             x1={cx - 1.4} y1={cy - 1} x2={cx + 1.4} y2={cy + 1}
-            strokeWidth={0.55} className="stroke-ink/60"
+            strokeWidth={0.55} className="stroke-shadow/75"
           />
         </g>
       ))}
 
       <text
         x={18} y={237}
-        className="fill-paper/75 font-mono text-[5.2px] font-medium uppercase tracking-[0.18em]"
+        className="fill-ink/65 font-mono text-[5.2px] font-medium uppercase tracking-[0.18em]"
       >
         RIFFLD DECK
       </text>
       <text
         x={18} y={243.5}
-        className="fill-kraft/75 font-mono text-[4.5px] uppercase tracking-widest"
+        className="fill-brass/80 font-mono text-[4.5px] uppercase tracking-widest"
       >
         33⅓ RPM
       </text>
 
       <circle
         cx={REST_COLLAR_X} cy={REST_COLLAR_Y} r={5.2}
-        strokeWidth={0.75} className="fill-vinyl stroke-metal-dark/70"
+        strokeWidth={0.75} className="fill-vinyl stroke-ink/25"
       />
       <path
         d={`M ${REST_COLLAR_X - 3.6} ${REST_COLLAR_Y - 2.4} L ${REST_COLLAR_X - 3.6} ${REST_COLLAR_Y + 2.4} Q ${REST_COLLAR_X} ${REST_COLLAR_Y + 4.4} ${REST_COLLAR_X + 3.6} ${REST_COLLAR_Y + 2.4} L ${REST_COLLAR_X + 3.6} ${REST_COLLAR_Y - 2.4}`}
-        fill="none" strokeWidth={1.3} strokeLinecap="round" className="stroke-metal"
+        fill="none" strokeWidth={1.3} strokeLinecap="round" className="stroke-ink/45"
       />
 
       <circle
         cx={PIVOT_X} cy={PIVOT_Y} r={16.5}
-        fill={`url(#${bevelId})`} strokeWidth={0.75} className="stroke-ink/40"
+        fill={`url(#${bevelId})`} strokeWidth={0.75} className="stroke-shadow/65"
       />
       <circle
         cx={PIVOT_X} cy={PIVOT_Y} r={12.5}
-        strokeWidth={0.6} className="fill-vinyl stroke-ink/70"
+        strokeWidth={0.6} className="fill-vinyl stroke-shadow/75"
       />
       <circle
         cx={PIVOT_X} cy={PIVOT_Y} r={9.5}
-        fill={`url(#${bevelId})`} strokeWidth={0.6} className="stroke-ink/35"
+        fill={`url(#${bevelId})`} strokeWidth={0.6} className="stroke-shadow/65"
       />
 
       <g
         style={{
           transform: isCueing ? "translateY(-4px)" : "translateY(0px)",
           filter: isCueing
-            ? "drop-shadow(3px 8px 4px color-mix(in srgb, var(--color-ink) 42%, transparent))"
-            : "drop-shadow(1px 3px 2.5px color-mix(in srgb, var(--color-ink) 34%, transparent))",
+            ? "drop-shadow(3px 8px 4px color-mix(in srgb, var(--color-shadow) 65%, transparent))"
+            : "drop-shadow(1px 3px 2.5px color-mix(in srgb, var(--color-shadow) 55%, transparent))",
           transition:
             "transform var(--duration-quick) var(--ease-groove), filter var(--duration-quick) var(--ease-groove)",
         }}
@@ -134,7 +134,7 @@ export function TonearmSvg({
             />
             <rect
               x={PIVOT_X - 6.5} y={PIVOT_Y - 25} width={13} height={14.5} rx={1.8}
-              fill={`url(#${metalId})`} strokeWidth={0.6} className="stroke-ink/45"
+              fill={`url(#${metalId})`} strokeWidth={0.6} className="stroke-shadow/65"
             />
             <rect
               x={PIVOT_X - 6.5} y={PIVOT_Y - 12.5} width={13} height={2}
@@ -147,35 +147,35 @@ export function TonearmSvg({
             />
             <path
               d={`M ${PIVOT_X - 0.5} ${PIVOT_Y + 6} C ${PIVOT_X - 4.5} ${PIVOT_Y + 42}, ${PIVOT_X + 8.3} ${PIVOT_Y + 84}, ${collarX - 0.5} ${COLLAR_Y - 1}`}
-              fill="none" strokeWidth={0.7} className="stroke-sheet/55"
+              fill="none" strokeWidth={0.7} className="stroke-highlight/35"
             />
 
             <rect
               x={PIVOT_X - 6} y={PIVOT_Y - 5} width={12} height={10} rx={2.5}
-              fill={`url(#${bevelId})`} strokeWidth={0.6} className="stroke-ink/45"
+              fill={`url(#${bevelId})`} strokeWidth={0.6} className="stroke-shadow/65"
             />
             <circle
               cx={PIVOT_X} cy={PIVOT_Y} r={3.2}
-              strokeWidth={0.6} className="fill-brass stroke-ink/50"
+              strokeWidth={0.6} className="fill-brass stroke-shadow/65"
             />
 
             <g transform={`translate(${collarX} ${COLLAR_Y}) rotate(${HEADSHELL_ANGLE_DEG})`}>
               <rect
                 x={-2.4} y={-3} width={4.8} height={5} rx={0.8}
-                fill={`url(#${metalId})`} strokeWidth={0.5} className="stroke-ink/40"
+                fill={`url(#${metalId})`} strokeWidth={0.5} className="stroke-shadow/65"
               />
               <path
                 d="M -3.5 2 L 3.5 2 L 4.3 22 L -4.3 22 Z"
-                fill={`url(#${bevelId})`} strokeWidth={0.65} className="stroke-ink/55"
+                fill={`url(#${bevelId})`} strokeWidth={0.65} className="stroke-shadow/65"
               />
               <rect x={-2.3} y={6} width={4.6} height={11} rx={0.6} className="fill-label-red" />
               <path
                 d="M 3.8 11 Q 8.8 12 9.4 16"
-                fill="none" strokeWidth={1.2} strokeLinecap="round" className="stroke-metal"
+                fill="none" strokeWidth={1.2} strokeLinecap="round" className="stroke-ink/45"
               />
               <circle
                 cx={0} cy={HEADSHELL_TIP_LEN} r={1.4}
-                strokeWidth={0.6} className="fill-sheet stroke-ink/75"
+                strokeWidth={0.6} className="fill-highlight stroke-shadow/80"
               />
             </g>
           </g>

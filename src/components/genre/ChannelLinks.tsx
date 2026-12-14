@@ -49,7 +49,7 @@ function getDailyLinkMeta(progress?: DailyRoundProgress): DailyLinkMeta {
   return {
     label: "Daily",
     toneClass:
-      "border-label-red/70 bg-label-red text-sheet hover:bg-label-red/90",
+      "border-label-red/70 bg-label-red text-paper hover:bg-label-red/90",
     icon: "daily",
   };
 }

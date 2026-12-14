@@ -96,15 +96,15 @@ export function CollectionShelf(): JSX.Element {
                   onClick={() => setSelectedKey(key)}
                   aria-pressed={isSelected}
                   aria-label={`${entry.answer.title} by ${entry.answer.artist}, ${entry.date}, ${statusLabel}`}
-                  className={`relative flex h-52 w-10 items-center justify-between gap-2 overflow-hidden rounded-t-sm border-x border-t border-ink/20 px-1.5 pt-3 pb-3.5 text-left [writing-mode:vertical-rl] transition-transform duration-(--duration-standard) ease-groove focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper ${PALETTE_BG_CLASS[design.palette.background]} ${PALETTE_INK_CLASS[design.palette.ink]} ${
+                  className={`relative flex h-52 w-10 items-center justify-between gap-2 overflow-hidden rounded-t-sm border-x border-t border-ink/20 px-1.5 pt-3 pb-3.5 text-left [writing-mode:vertical-rl] transition-transform duration-(--duration-standard) ease-groove focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink ${PALETTE_BG_CLASS[design.palette.background]} ${PALETTE_INK_CLASS[design.palette.ink]} ${
                     isSelected
-                      ? "-translate-y-3 shadow-lg ring-1 ring-sheet/40"
+                      ? "-translate-y-3 shadow-lg ring-1 ring-brass/65"
                       : "shadow-sm hover:-translate-y-2 focus-visible:-translate-y-2"
                   }`}
                 >
                   <span
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 bg-linear-to-r from-sheet/15 via-transparent to-ink/15"
+                    className="pointer-events-none absolute inset-0 bg-linear-to-r from-highlight/12 via-transparent to-shadow/25"
                   />
                   <span
                     aria-hidden="true"

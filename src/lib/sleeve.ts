@@ -3,10 +3,10 @@ export type SleevePattern = (typeof SLEEVE_PATTERNS)[number];
 
 export const SLEEVE_PALETTES = [
   { background: "label-red", ink: "paper", accent: "mustard" },
-  { background: "mustard", ink: "ink", accent: "label-red" },
-  { background: "teal", ink: "paper", accent: "mustard" },
+  { background: "mustard", ink: "paper", accent: "label-red" },
+  { background: "teal", ink: "ink", accent: "mustard" },
   { background: "paper", ink: "ink", accent: "teal" },
-  { background: "vinyl", ink: "paper", accent: "label-red" },
+  { background: "vinyl", ink: "ink", accent: "label-red" },
   { background: "kraft", ink: "ink", accent: "teal" },
 ] as const;
 export type SleevePalette = (typeof SLEEVE_PALETTES)[number];

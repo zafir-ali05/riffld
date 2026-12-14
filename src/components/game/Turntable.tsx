@@ -25,7 +25,7 @@ const GROOVE_GLINTS = [40, 56, 72, 87] as const;
 
 const VINYL_SHEEN_STYLE: CSSProperties = {
   backgroundImage:
-    "conic-gradient(from 28deg at 50% 50%, transparent 0deg, color-mix(in srgb, var(--color-sheet) 13%, transparent) 22deg, color-mix(in srgb, var(--color-sheet) 4%, transparent) 46deg, transparent 70deg, transparent 180deg, color-mix(in srgb, var(--color-sheet) 11%, transparent) 202deg, color-mix(in srgb, var(--color-sheet) 3%, transparent) 226deg, transparent 250deg, transparent 360deg)",
+    "conic-gradient(from 28deg at 50% 50%, transparent 0deg, color-mix(in srgb, var(--color-highlight) 14%, transparent) 22deg, color-mix(in srgb, var(--color-highlight) 4%, transparent) 46deg, transparent 70deg, transparent 180deg, color-mix(in srgb, var(--color-highlight) 12%, transparent) 202deg, color-mix(in srgb, var(--color-highlight) 3%, transparent) 226deg, transparent 250deg, transparent 360deg)",
   maskImage:
     "radial-gradient(circle at 50% 50%, transparent 0%, transparent 34%, black 35.5%, black 95.5%, transparent 96.5%)",
   WebkitMaskImage:
@@ -68,11 +68,11 @@ export function Turntable({
   const displayedAngleDeg = state === "playing" && !isTracking ? TONEARM_START_DEG : tonearmAngleDeg;
 
   return (
-    <div aria-hidden="true" className="rounded-xl border border-ink/20 surface-walnut p-1.5 sm:p-2">
-      <div className="relative mx-auto aspect-square w-full max-w-[340px] overflow-hidden rounded-lg border border-ink/25 bg-wood-dark/25 shadow-inner">
+    <div aria-hidden="true" className="rounded-xl border border-ink/15 surface-walnut p-1.5 sm:p-2">
+      <div className="relative mx-auto aspect-square w-full max-w-[340px] overflow-hidden rounded-lg border border-shadow/60 bg-wood-dark/40 shadow-inner">
         <div className="view-transition-record absolute top-[10%] left-[2%] h-4/5 w-4/5 rounded-full surface-aluminum">
           <svg viewBox={`0 0 ${PLATTER_SIZE} ${PLATTER_SIZE}`} className="absolute inset-0 h-full w-full">
-            <circle cx={PLATTER_CENTER} cy={PLATTER_CENTER} r={97.6} strokeWidth={0.75} className="fill-vinyl stroke-metal-dark/70" />
+            <circle cx={PLATTER_CENTER} cy={PLATTER_CENTER} r={97.6} strokeWidth={0.75} className="fill-vinyl stroke-ink/20" />
             <g ref={platterRef}>
               {GROOVE_RINGS.map((ring, ringIdx) => {
                 const isUnlocked = ring.index < unlockedRings;
@@ -100,13 +100,13 @@ export function Turntable({
                       <circle
                         key={microRadius} cx={PLATTER_CENTER} cy={PLATTER_CENTER} r={microRadius}
                         fill="none" strokeWidth={0.32}
-                        className={isUnlocked ? "stroke-ink/70" : "stroke-ink/40"}
+                        className={isUnlocked ? "stroke-ink/12" : "stroke-ink/6"}
                       />
                     ))}
                     <circle
                       cx={PLATTER_CENTER} cy={PLATTER_CENTER} r={ring.innerRadius}
                       fill="none" strokeWidth={0.55}
-                      className={isUnlocked ? "stroke-ink/85" : "stroke-ink/45"}
+                      className={isUnlocked ? "stroke-ink/18" : "stroke-ink/8"}
                     />
                   </g>
                 );
@@ -117,11 +117,11 @@ export function Turntable({
                   key={radius} cx={PLATTER_CENTER} cy={PLATTER_CENTER} r={radius}
                   fill="none" strokeWidth={0.55} strokeDasharray="10 185" strokeLinecap="round"
                   transform={`rotate(${idx * 42 - 30} ${PLATTER_CENTER} ${PLATTER_CENTER})`}
-                  className="stroke-paper/12"
+                  className="stroke-highlight/14"
                 />
               ))}
 
-              <circle cx={PLATTER_CENTER} cy={PLATTER_CENTER} r={LABEL_RADIUS} strokeWidth={0.75} className="fill-paper stroke-ink/60" />
+              <circle cx={PLATTER_CENTER} cy={PLATTER_CENTER} r={LABEL_RADIUS} strokeWidth={0.75} className="fill-sheet stroke-ink/25" />
               <path d="M 67.47 92 A 33.5 33.5 0 0 1 132.53 92 Z" className="fill-label-red" />
               <circle cx={PLATTER_CENTER} cy={PLATTER_CENTER} r={LABEL_RADIUS - 2.5} fill="none" strokeWidth={0.45} className="stroke-ink/20" />
               <circle cx={PLATTER_CENTER} cy={PLATTER_CENTER} r={10.5} fill="none" strokeWidth={0.4} className="stroke-ink/20" />
@@ -140,9 +140,9 @@ export function Turntable({
           <div className="pointer-events-none absolute inset-0 rounded-full" style={VINYL_SHEEN_STYLE} />
 
           <svg viewBox={`0 0 ${PLATTER_SIZE} ${PLATTER_SIZE}`} className="pointer-events-none absolute inset-0 h-full w-full">
-            <circle cx={PLATTER_CENTER} cy={PLATTER_CENTER} r={3.5} strokeWidth={0.6} className="fill-metal stroke-ink/60" />
-            <circle cx={PLATTER_CENTER} cy={PLATTER_CENTER} r={1.8} strokeWidth={0.5} className="fill-sheet stroke-metal-dark" />
-            <circle cx={PLATTER_CENTER} cy={PLATTER_CENTER} r={0.8} className="fill-ink/80" />
+            <circle cx={PLATTER_CENTER} cy={PLATTER_CENTER} r={3.5} strokeWidth={0.6} className="fill-metal stroke-shadow/70" />
+            <circle cx={PLATTER_CENTER} cy={PLATTER_CENTER} r={1.8} strokeWidth={0.5} className="fill-highlight/80 stroke-metal-dark" />
+            <circle cx={PLATTER_CENTER} cy={PLATTER_CENTER} r={0.8} className="fill-shadow/85" />
           </svg>
         </div>
 

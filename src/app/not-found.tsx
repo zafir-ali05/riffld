@@ -18,7 +18,7 @@ const WARPED_VINYL_SHEEN_STYLE: CSSProperties = {
   top: "50%",
   transform: "translate(-50%, -50%) rotate(-3deg) scaleY(0.307)",
   backgroundImage:
-    "conic-gradient(from 24deg at 50% 50%, transparent 0deg, color-mix(in srgb, var(--color-sheet) 18%, transparent) 22deg, color-mix(in srgb, var(--color-sheet) 5%, transparent) 46deg, transparent 70deg, transparent 180deg, color-mix(in srgb, var(--color-sheet) 14%, transparent) 202deg, color-mix(in srgb, var(--color-sheet) 4%, transparent) 226deg, transparent 250deg, transparent 360deg)",
+    "conic-gradient(from 24deg at 50% 50%, transparent 0deg, color-mix(in srgb, var(--color-highlight) 18%, transparent) 22deg, color-mix(in srgb, var(--color-highlight) 5%, transparent) 46deg, transparent 70deg, transparent 180deg, color-mix(in srgb, var(--color-highlight) 14%, transparent) 202deg, color-mix(in srgb, var(--color-highlight) 4%, transparent) 226deg, transparent 250deg, transparent 360deg)",
   maskImage:
     "radial-gradient(circle at 50% 50%, transparent 0%, transparent 33%, black 37%, black 88%, transparent 92%)",
   WebkitMaskImage:
@@ -81,13 +81,13 @@ function WarpedRecordIllustration(): JSX.Element {
         aria-hidden="true"
         className="h-full w-full overflow-visible"
       >
-        <ellipse cx="112" cy="76" rx="86" ry="20" className="fill-ink/10" />
-        <ellipse cx="112" cy="74" rx="68" ry="14" className="fill-ink/8" />
+        <ellipse cx="112" cy="76" rx="86" ry="20" className="fill-shadow/45" />
+        <ellipse cx="112" cy="74" rx="68" ry="14" className="fill-shadow/30" />
         <g transform={`rotate(-3 ${DISC_CX} ${DISC_CY})`}>
           <path
             d={OUTER_DISC_PATH}
             strokeWidth="0.9"
-            className="fill-vinyl stroke-metal-dark/45"
+            className="fill-vinyl stroke-ink/18"
           />
           {GROOVE_PATHS.map((d, idx) => (
             <path
@@ -95,7 +95,7 @@ function WarpedRecordIllustration(): JSX.Element {
               d={d}
               fill="none"
               strokeWidth={idx % 2 === 0 ? "0.75" : "0.4"}
-              className={idx % 2 === 0 ? "stroke-vinyl-groove" : "stroke-ink/70"}
+              className={idx % 2 === 0 ? "stroke-vinyl-groove" : "stroke-ink/14"}
             />
           ))}
           <path
@@ -103,14 +103,14 @@ function WarpedRecordIllustration(): JSX.Element {
             fill="none"
             strokeWidth="0.7"
             strokeLinecap="round"
-            className="stroke-paper/15"
+            className="stroke-highlight/16"
           />
           <path
             d={CREST_ARC_BOTTOM}
             fill="none"
             strokeWidth="0.6"
             strokeLinecap="round"
-            className="stroke-paper/12"
+            className="stroke-highlight/16"
           />
         </g>
       </svg>
@@ -132,7 +132,7 @@ function WarpedRecordIllustration(): JSX.Element {
             rx="27"
             ry="8.4"
             strokeWidth="0.75"
-            className="fill-vinyl-groove stroke-metal-dark/45"
+            className="fill-vinyl-groove stroke-ink/18"
           />
           <ellipse
             cx={DISC_CX}
@@ -141,7 +141,7 @@ function WarpedRecordIllustration(): JSX.Element {
             ry="7.2"
             fill="none"
             strokeWidth="0.45"
-            className="stroke-paper/15"
+            className="stroke-ink/18"
           />
           <ellipse
             cx={DISC_CX}
@@ -150,7 +150,7 @@ function WarpedRecordIllustration(): JSX.Element {
             ry="3"
             fill="none"
             strokeWidth="0.45"
-            className="stroke-paper/15"
+            className="stroke-ink/18"
           />
           <ellipse
             cx={DISC_CX}
@@ -158,7 +158,7 @@ function WarpedRecordIllustration(): JSX.Element {
             rx="3.8"
             ry="1.2"
             strokeWidth="0.6"
-            className="fill-sheet stroke-metal-dark/60"
+            className="fill-metal stroke-metal-dark/60"
           />
         </g>
       </svg>

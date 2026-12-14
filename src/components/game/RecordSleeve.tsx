@@ -26,7 +26,7 @@ const PALETTE_INK_FILL_CLASS: Record<SleevePalette["ink"], string> = { paper: "f
 
 const PEEK_VINYL_SHEEN_STYLE: CSSProperties = {
   backgroundImage:
-    "conic-gradient(from 28deg at 50% 50%, transparent 0deg, color-mix(in srgb, var(--color-sheet) 16%, transparent) 22deg, color-mix(in srgb, var(--color-sheet) 5%, transparent) 46deg, transparent 70deg, transparent 180deg, color-mix(in srgb, var(--color-sheet) 14%, transparent) 202deg, color-mix(in srgb, var(--color-sheet) 4%, transparent) 226deg, transparent 250deg, transparent 360deg)",
+    "conic-gradient(from 28deg at 50% 50%, transparent 0deg, color-mix(in srgb, var(--color-highlight) 16%, transparent) 22deg, color-mix(in srgb, var(--color-highlight) 5%, transparent) 46deg, transparent 70deg, transparent 180deg, color-mix(in srgb, var(--color-highlight) 14%, transparent) 202deg, color-mix(in srgb, var(--color-highlight) 4%, transparent) 226deg, transparent 250deg, transparent 360deg)",
   maskImage:
     "radial-gradient(circle at 50% 50%, transparent 0%, transparent 32%, black 34%, black 95%, transparent 96%)",
   WebkitMaskImage:
@@ -35,7 +35,7 @@ const PEEK_VINYL_SHEEN_STYLE: CSSProperties = {
 
 const RING_WEAR_STYLE: CSSProperties = {
   backgroundImage:
-    "radial-gradient(circle at 50% 50%, transparent 55%, color-mix(in srgb, var(--color-ink) 9%, transparent) 66%, color-mix(in srgb, var(--color-sheet) 7%, transparent) 71%, transparent 78%)",
+    "radial-gradient(circle at 50% 50%, transparent 55%, color-mix(in srgb, var(--color-shadow) 20%, transparent) 66%, color-mix(in srgb, var(--color-highlight) 6%, transparent) 71%, transparent 78%)",
 };
 
 const DOT_XS = [18, 40, 62, 84] as const;
@@ -134,25 +134,26 @@ export function RecordSleeve({
         className="pointer-events-none absolute top-[4%] right-0 z-0 aspect-square h-[92%] animate-sleeve-slide motion-reduce:animate-none"
       >
         <svg viewBox="0 0 100 100" className="h-full w-full drop-shadow-md">
-          <circle cx="50" cy="50" r="48" strokeWidth="1.2" className="fill-vinyl stroke-metal-dark/60" />
+          <circle cx="50" cy="50" r="48" strokeWidth="1.2" className="fill-vinyl stroke-ink/20" />
           <circle cx="50" cy="50" r="41" fill="none" strokeWidth="0.8" className="stroke-vinyl-groove" />
-          <circle cx="50" cy="50" r="35" fill="none" strokeWidth="0.6" className="stroke-ink/70" />
+          <circle cx="50" cy="50" r="35" fill="none" strokeWidth="0.6" className="stroke-ink/14" />
           <circle cx="50" cy="50" r="29" fill="none" strokeWidth="0.8" className="stroke-vinyl-groove" />
-          <circle cx="50" cy="50" r="23" fill="none" strokeWidth="0.6" className="stroke-ink/70" />
+          <circle cx="50" cy="50" r="23" fill="none" strokeWidth="0.6" className="stroke-ink/14" />
           <circle
             cx="50"
             cy="50"
             r="16"
             strokeWidth="0.9"
-            className={`${PALETTE_ACCENT_FILL_CLASS[design.palette.accent]} stroke-ink/50`}
+            className={`${PALETTE_ACCENT_FILL_CLASS[design.palette.accent]} stroke-shadow/60`}
           />
-          <circle cx="50" cy="50" r="3.2" strokeWidth="0.8" className="fill-paper stroke-ink/55" />
+          <circle cx="50" cy="50" r="3.2" strokeWidth="0.8" className="fill-metal stroke-shadow/60" />
+          <circle cx="50" cy="50" r="1.3" className="fill-highlight/80" />
         </svg>
         <div className="pointer-events-none absolute inset-0 rounded-full" style={PEEK_VINYL_SHEEN_STYLE} />
       </div>
 
       <div
-        className={`relative z-10 flex aspect-square flex-col justify-between overflow-hidden rounded-md border border-ink/20 shadow-md ring-1 ring-inset ring-sheet/15 ${sleeveSizeClass} ${PALETTE_BG_CLASS[design.palette.background]} ${PALETTE_TEXT_CLASS[design.palette.ink]}`}
+        className={`relative z-10 flex aspect-square flex-col justify-between overflow-hidden rounded-md border border-ink/18 shadow-md ring-1 ring-inset ring-highlight/10 ${sleeveSizeClass} ${PALETTE_BG_CLASS[design.palette.background]} ${PALETTE_TEXT_CLASS[design.palette.ink]}`}
       >
         <svg viewBox="0 0 100 100" aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full">
           <g transform={`rotate(${design.rotationDeg} 50 50)`}>

@@ -54,12 +54,12 @@ export function MemberCard({
                 key={slot}
                 className={
                   isPunched
-                    ? "mx-auto flex h-9 w-9 items-center justify-center rounded-full border border-ink/25 bg-wood-dark shadow-inner"
+                    ? "mx-auto flex h-9 w-9 items-center justify-center rounded-full border border-brass/45 bg-paper-dark shadow-inner"
                     : "mx-auto flex h-9 w-9 items-center justify-center rounded-full border border-dashed border-ink/25 bg-sheet/85 font-mono text-xs text-ink-muted"
                 }
               >
                 {isPunched ? (
-                  <span className="h-2.5 w-2.5 rounded-full border border-kraft-dark/30 bg-wood" />
+                  <span className="h-2.5 w-2.5 rounded-full border border-kraft-dark/30 bg-brass/80" />
                 ) : (
                   <span>{slot + 1}</span>
                 )}
@@ -112,7 +112,7 @@ export function MemberCard({
                     style={{ width: `${widthPercent}%` }}
                     className={
                       hasCount
-                        ? "flex h-6 min-w-8 items-center justify-end rounded-r border border-ink/20 bg-mustard/85 px-2 font-medium tabular-nums text-ink"
+                        ? "flex h-6 min-w-8 items-center justify-end rounded-r border border-ink/20 bg-mustard/90 px-2 font-medium tabular-nums text-paper"
                         : "flex h-6 min-w-8 items-center justify-end rounded-r border border-ink/12 bg-paper-dark/60 px-2 tabular-nums text-ink-muted"
                     }
                   >
