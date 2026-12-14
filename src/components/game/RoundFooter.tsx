@@ -28,7 +28,7 @@ export function RoundFooter({
   return (
     <div className="space-y-3">
       {isRoundFinished && isResultModalDismissed && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border-2 border-ink texture-paper p-3.5 text-ink shadow-md">
+        <div className="surface-sheet flex flex-wrap items-center justify-between gap-3 rounded-xl p-3.5 text-ink">
           <div className="flex items-center gap-2.5">
             <Stamp
               feedback={status === "won" ? "correct" : "wrong"}
@@ -44,7 +44,7 @@ export function RoundFooter({
               <button
                 type="button"
                 onClick={onNextRound}
-                className="pressable rounded-lg border-2 border-ink bg-paper px-3 py-1.5 font-label text-xs font-bold uppercase tracking-wider text-ink hover:bg-paper-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                className="pressable rounded-lg border border-ink/20 bg-paper-dark/55 px-3 py-1.5 font-label text-xs font-medium text-ink transition-colors hover:border-ink/35 hover:bg-paper-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
               >
                 Next record
               </button>
@@ -52,7 +52,7 @@ export function RoundFooter({
             <button
               type="button"
               onClick={onShowResults}
-              className="pressable rounded-lg border-2 border-ink bg-mustard px-3.5 py-1.5 font-label text-xs font-bold uppercase tracking-wider text-ink hover:bg-paper-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+              className="pressable rounded-lg border border-ink/20 bg-ink px-3.5 py-1.5 font-label text-xs font-medium text-sheet transition-colors hover:bg-ink/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
             >
               Results
             </button>
@@ -60,7 +60,7 @@ export function RoundFooter({
         </div>
       )}
 
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-1 font-mono text-xs text-paper/85">
+      <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 px-1 font-mono text-xs text-ink-muted">
         <span className="flex items-center gap-1.5">
           <Kbd>space</Kbd>{" "}
           {audioStatus === "error" ? "retry" : "play"}

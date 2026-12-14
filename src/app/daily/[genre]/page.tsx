@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { getCatalog, getGenreById, isDailyEligibleChannel } from "@/lib/catalog";
+import { buildRootChannelItems } from "@/lib/server/crate-tree";
 import { getDailyPuzzlePayload } from "@/lib/server/daily";
 import {
   GameBoard,
@@ -59,6 +60,8 @@ export default async function DailyGenrePage({ params }: DailyGenrePageProps) {
       channelNode.emoji ?? subgenreNode?.emoji ?? rootNode.emoji,
   };
 
+  const rootGenres = buildRootChannelItems(catalog);
+
   return (
     <div className="min-h-screen">
       <TopNav
@@ -66,11 +69,13 @@ export default async function DailyGenrePage({ params }: DailyGenrePageProps) {
         activeGenreName={channelNode.name}
         puzzleNumber={puzzle.puzzleNumber}
       />
-      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
+      <main className="mx-auto max-w-2xl px-4 py-5 sm:py-6">
         <GameBoard
           mode="daily"
           breadcrumb={breadcrumb}
           initialPuzzle={puzzle}
+          rootGenres={rootGenres}
+          totalTracks={catalog.tracks.length}
         />
       </main>
     </div>

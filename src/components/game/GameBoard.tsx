@@ -1,17 +1,18 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { TransitionLink } from "@/components/ui/TransitionLink";
-import { useAudioSnippet } from "@/hooks/useAudioSnippet";
-import { useGameState, type UseGameStateOptions } from "@/hooks/useGameState";
-import { getPuzzleNumber } from "@/lib/share";
-import type { DailyPuzzleResponse, Track } from "@/types/catalog";
+import { BoothChannelBar } from "@/components/game/BoothChannelBar";
 import { GuessInput } from "@/components/game/GuessInput";
 import { GuessList } from "@/components/game/GuessList";
 import { ResultModal } from "@/components/game/ResultModal";
 import { RoundFinale } from "@/components/game/RoundFinale";
 import { RoundFooter } from "@/components/game/RoundFooter";
 import { SnippetPlayer } from "@/components/game/SnippetPlayer";
+import { useAudioSnippet } from "@/hooks/useAudioSnippet";
+import { useGameState, type UseGameStateOptions } from "@/hooks/useGameState";
+import type { RootChannelItem } from "@/lib/crate-progress";
+import { getPuzzleNumber } from "@/lib/share";
+import type { DailyPuzzleResponse, Track } from "@/types/catalog";
 
 type FinalePhase = "idle" | "playing" | "completed";
 
@@ -24,26 +25,29 @@ export interface ChannelBreadcrumb {
   channelEmoji?: string;
 }
 
-export type GameBoardProps =
-  | { mode: "daily"; breadcrumb: ChannelBreadcrumb; initialPuzzle: DailyPuzzleResponse }
-  | { mode: "infinite"; breadcrumb: ChannelBreadcrumb; tracks: readonly Track[] };
+interface SharedGameBoardProps {
+  breadcrumb: ChannelBreadcrumb;
+  rootGenres: readonly RootChannelItem[];
+  totalTracks: number;
+  initialCrateRootId?: string;
+}
 
-function getTrailSegments(breadcrumb: ChannelBreadcrumb): string[] {
-  const segments: string[] = [];
-  const rootLower = breadcrumb.rootName.toLowerCase();
-  const subLower = breadcrumb.subgenreName?.toLowerCase();
-  if (breadcrumb.subgenreName !== undefined && subLower !== rootLower) {
-    segments.push(breadcrumb.subgenreName);
+export type GameBoardProps =
+  | (SharedGameBoardProps & { mode: "daily"; initialPuzzle: DailyPuzzleResponse })
+  | (SharedGameBoardProps & { mode: "infinite"; tracks: readonly Track[] });
+
+function getParentCategoryName(breadcrumb: ChannelBreadcrumb): string | undefined {
+  if (
+    breadcrumb.subgenreName !== undefined &&
+    breadcrumb.subgenreName !== breadcrumb.channelName
+  ) {
+    return breadcrumb.subgenreName;
   }
-  const chanLower = breadcrumb.channelName.toLowerCase();
-  if (chanLower !== rootLower && chanLower !== subLower) {
-    segments.push(breadcrumb.channelName);
-  }
-  return segments;
+  return breadcrumb.rootName !== breadcrumb.channelName ? breadcrumb.rootName : undefined;
 }
 
 export function GameBoard(props: GameBoardProps) {
-  const { breadcrumb } = props;
+  const { breadcrumb, rootGenres, totalTracks, initialCrateRootId } = props;
   const gameOptions: UseGameStateOptions =
     props.mode === "daily"
       ? { mode: "daily", genreId: breadcrumb.channelId, initialPuzzle: props.initialPuzzle }
@@ -104,66 +108,57 @@ export function GameBoard(props: GameBoardProps) {
   const lastGuess = game.guesses[game.guesses.length - 1];
   const resolvedPuzzleNumber = game.puzzleNumber ?? getPuzzleNumber();
   const displayAttempt = Math.min(game.attempt + 1, 6);
-  const trailSegments = getTrailSegments(breadcrumb);
 
   return (
-    <div>
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <nav aria-label="Crate path" className="flex flex-wrap items-center gap-2.5">
-          <TransitionLink
-            href={`/?genre=${encodeURIComponent(breadcrumb.rootId)}`}
-            className="pressable inline-flex items-center rounded-t-lg rounded-b-xs border-2 border-ink texture-kraft px-3 py-1.5 font-label text-xs font-bold uppercase tracking-wider text-ink hover:bg-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper"
-          >
-            {breadcrumb.rootName}
-          </TransitionLink>
-          {trailSegments.length > 0 && (
-            <span className="font-marker text-sm text-paper/95">/ {trailSegments.join(" / ")}</span>
-          )}
-        </nav>
+    <div className="space-y-4">
+      <h1 className="sr-only">{breadcrumb.channelName}</h1>
 
-        <div className="rounded-lg border-2 border-kraft-dark bg-vinyl px-3 py-1.5 font-mono text-xs text-paper shadow-inner">
-          {props.mode === "daily" ? `Drop #${resolvedPuzzleNumber}, try ${displayAttempt} of 6` : `Practice, try ${displayAttempt} of 6`}
-        </div>
-      </div>
+      <BoothChannelBar
+        mode={props.mode}
+        rootId={breadcrumb.rootId}
+        channelId={breadcrumb.channelId}
+        channelName={breadcrumb.channelName}
+        puzzleNumber={resolvedPuzzleNumber}
+        displayAttempt={displayAttempt}
+        rootGenres={rootGenres}
+        totalTracks={totalTracks}
+        initialCrateRootId={initialCrateRootId}
+        roundStatus={game.status}
+        guessCount={game.guesses.length}
+      />
 
-      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[1fr_380px]">
-        <section aria-label="Audio sampler deck" className="rounded-2xl border-2 border-ink texture-wood p-4 text-paper shadow-2xl ring-1 ring-kraft/35 sm:p-6">
-          <div className="mb-4 flex items-baseline justify-between gap-3">
-            <h1 className="font-display text-2xl tracking-tight text-paper sm:text-3xl">{breadcrumb.channelName}</h1>
-            <span className="shrink-0 font-mono text-xs font-bold text-mustard">
-              {props.mode === "daily" ? `Drop #${resolvedPuzzleNumber}` : "Practice"}
-            </span>
-          </div>
+      <section aria-label="Audio sampler deck">
+        <SnippetPlayer
+          status={audio.status} roundStatus={game.status} attempt={game.attempt}
+          elapsedMs={audio.elapsedMs} durationMs={audio.durationMs}
+          lastGuess={lastGuess} isSubmitting={isSubmitting}
+          onToggle={() => void audio.toggle()} onRetry={() => void audio.retry()}
+          onSkip={() => void runTurnAction(() => game.skipAttempt())}
+        />
+      </section>
 
-          <SnippetPlayer
-            status={audio.status} roundStatus={game.status} attempt={game.attempt}
-            elapsedMs={audio.elapsedMs} durationMs={audio.durationMs}
-            lastGuess={lastGuess} isSubmitting={isSubmitting}
-            onToggle={() => void audio.toggle()} onRetry={() => void audio.retry()}
-            onSkip={() => void runTurnAction(() => game.skipAttempt())}
-          />
-        </section>
+      <GuessInput
+        tracks={game.tracks} guessedTrackIds={guessedIds} channelName={breadcrumb.channelName}
+        disabled={game.status !== "playing" || isSubmitting} isRoundOver={isRoundFinished}
+        onSubmitGuess={(trackId) => void runTurnAction(() => game.submitGuess(trackId))}
+        onOpenChange={setIsDropdownOpen}
+      />
 
-        <div className="min-w-0 space-y-4">
-          <GuessInput
-            tracks={game.tracks} guessedTrackIds={guessedIds} channelName={breadcrumb.channelName}
-            disabled={game.status !== "playing" || isSubmitting}
-            isRoundOver={isRoundFinished}
-            onSubmitGuess={(trackId) => void runTurnAction(() => game.submitGuess(trackId))}
-            onOpenChange={setIsDropdownOpen}
-          />
+      {game.error !== null && (
+        <p role="alert" className="rounded-lg border border-stamp-red/35 bg-sheet px-3 py-2 font-mono text-xs text-stamp-red">
+          {game.error}
+        </p>
+      )}
 
-          {!isDropdownOpen && (
-            <GuessList guesses={game.guesses} attempt={game.attempt} status={game.status} channelName={breadcrumb.channelName} />
-          )}
+      {!isDropdownOpen && (
+        <GuessList guesses={game.guesses} attempt={game.attempt} status={game.status} channelName={breadcrumb.channelName} />
+      )}
 
-          <RoundFooter
-            status={game.status} guessCount={game.guesses.length} mode={props.mode}
-            audioStatus={audio.status} isResultModalDismissed={isResultModalDismissed}
-            onShowResults={() => setIsResultModalDismissed(false)} onNextRound={handleNextRound}
-          />
-        </div>
-      </div>
+      <RoundFooter
+        status={game.status} guessCount={game.guesses.length} mode={props.mode}
+        audioStatus={audio.status} isResultModalDismissed={isResultModalDismissed}
+        onShowResults={() => setIsResultModalDismissed(false)} onNextRound={handleNextRound}
+      />
 
       {finalePhase === "playing" && (game.status === "won" || game.status === "lost") && game.answer !== null && (
         <RoundFinale status={game.status} answer={game.answer} onComplete={() => setFinalePhase("completed")} />
@@ -173,7 +168,7 @@ export function GameBoard(props: GameBoardProps) {
         isOpen={isRoundFinished && finalePhase === "completed" && !isResultModalDismissed}
         onClose={() => setIsResultModalDismissed(true)}
         mode={props.mode} genreId={breadcrumb.channelId} genreName={breadcrumb.channelName}
-        genreEmoji={breadcrumb.channelEmoji} parentCategoryName={breadcrumb.subgenreName ?? breadcrumb.rootName}
+        genreEmoji={breadcrumb.channelEmoji} parentCategoryName={getParentCategoryName(breadcrumb)}
         puzzleNumber={game.puzzleNumber} status={game.status} guesses={game.guesses}
         answer={game.answer} audioTargetId={game.audioTargetId} stats={game.stats}
         onNextRound={props.mode === "infinite" ? handleNextRound : undefined}

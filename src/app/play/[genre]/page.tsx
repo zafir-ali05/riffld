@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { getCatalog, getGenreById, getTracksForChannel } from "@/lib/catalog";
+import { buildRootChannelItems } from "@/lib/server/crate-tree";
 import {
   GameBoard,
   type ChannelBreadcrumb,
@@ -56,17 +57,21 @@ export default async function PlayGenrePage({ params }: PlayGenrePageProps) {
       channelNode.emoji ?? subgenreNode?.emoji ?? rootNode.emoji,
   };
 
+  const rootGenres = buildRootChannelItems(catalog);
+
   return (
     <div className="min-h-screen">
       <TopNav
         activeGenreId={channelNode.id}
         activeGenreName={channelNode.name}
       />
-      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
+      <main className="mx-auto max-w-2xl px-4 py-5 sm:py-6">
         <GameBoard
           mode="infinite"
           breadcrumb={breadcrumb}
           tracks={tracks}
+          rootGenres={rootGenres}
+          totalTracks={catalog.tracks.length}
         />
       </main>
     </div>
