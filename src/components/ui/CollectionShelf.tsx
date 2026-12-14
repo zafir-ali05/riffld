@@ -104,7 +104,7 @@ export function CollectionShelf(): JSX.Element {
                 >
                   <span
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 bg-linear-to-r from-highlight/12 via-transparent to-shadow/25"
+                    className="pointer-events-none absolute inset-0 bg-linear-to-r from-highlight/12 via-transparent to-shadow/15"
                   />
                   <span
                     aria-hidden="true"
@@ -113,7 +113,7 @@ export function CollectionShelf(): JSX.Element {
                   <span className="relative z-10 min-h-0 flex-1 truncate font-label text-xs font-semibold uppercase tracking-wide">
                     {channelSegment}
                   </span>
-                  <span className="relative z-10 shrink-0 font-mono text-[10px] opacity-95">
+                  <span className="relative z-10 shrink-0 font-mono text-[10px]">
                     {entry.date}
                   </span>
                   <span className="relative z-10 inline-flex shrink-0 items-center gap-0.5 font-mono text-[10px] font-semibold uppercase">

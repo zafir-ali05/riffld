@@ -32,9 +32,29 @@ const CARD_TABS = [
   { id: "all", label: "All Genres" },
   { id: "daily", label: "Daily Crates" },
 ] as const;
+const CARD_ORDER: readonly MemberCardTab[] = ["all", "daily"];
 const TAB_ORDER: readonly CounterTab[] = ["shelf", "card", "notes"];
 const FOCUSABLE =
   'a[href], button:not([disabled]):not([tabindex="-1"]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+function handleTabArrowKey<T extends string>(
+  event: ReactKeyboardEvent<HTMLDivElement>,
+  order: readonly T[],
+  currentIndex: number,
+  onSelect: (tab: T) => void,
+  refs: Partial<Record<T, HTMLButtonElement | null>>,
+): void {
+  const nextIdx =
+    event.key === "ArrowRight" ? (currentIndex + 1) % order.length
+      : event.key === "ArrowLeft" ? (currentIndex + order.length - 1) % order.length
+      : event.key === "Home" ? 0
+      : event.key === "End" ? order.length - 1 : -1;
+  const nextTab = nextIdx >= 0 ? order[nextIdx] : undefined;
+  if (nextTab === undefined) return;
+  event.preventDefault();
+  onSelect(nextTab);
+  refs[nextTab]?.focus();
+}
 
 function getPanelStyle(phase: PresencePhase): CSSProperties {
   const isShown = phase === "open";
@@ -76,6 +96,7 @@ export function CounterFolio({
   const backdropRef = useRef<HTMLDivElement | null>(null);
   const measureRef = useRef<HTMLDivElement | null>(null);
   const tabButtonRefs = useRef<Partial<Record<CounterTab, HTMLButtonElement | null>>>({});
+  const cardTabButtonRefs = useRef<Partial<Record<MemberCardTab, HTMLButtonElement | null>>>({});
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
 
@@ -108,12 +129,12 @@ export function CounterFolio({
     }
     const node = measureRef.current;
     if (node === null) return;
-    const updateHeight = (): void => setContentHeight(Math.ceil(node.getBoundingClientRect().height));
+    const updateHeight = (): void => setContentHeight(node.offsetHeight);
     updateHeight();
     const observer = new ResizeObserver(updateHeight);
     observer.observe(node);
     return () => observer.disconnect();
-  }, [isMounted, prefersReducedMotion]);
+  }, [isMounted, prefersReducedMotion, displayedTab, cardTab]);
 
   if (!isMounted) return null;
 
@@ -127,21 +148,6 @@ export function CounterFolio({
     slideDir > 0 ? "animate-panel-glide-right motion-reduce:animate-none"
       : slideDir < 0 ? "animate-panel-glide-left motion-reduce:animate-none" : "";
 
-  const handleTabListKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>): void => {
-    const keyMap: Record<string, number> = {
-      ArrowRight: (tabIndex + 1) % TAB_ORDER.length,
-      ArrowLeft: (tabIndex + TAB_ORDER.length - 1) % TAB_ORDER.length,
-      Home: 0,
-      End: TAB_ORDER.length - 1,
-    };
-    const nextIdx = keyMap[event.key];
-    const nextTab = nextIdx !== undefined ? TAB_ORDER[nextIdx] : undefined;
-    if (nextTab === undefined) return;
-    event.preventDefault();
-    onSelectTab(nextTab);
-    tabButtonRefs.current[nextTab]?.focus();
-  };
-
   return (
     <div
       aria-hidden={!isOpen}
@@ -152,7 +158,7 @@ export function CounterFolio({
       <div ref={folioRef} role="dialog" aria-modal="true" aria-labelledby="riffld-folio-title" tabIndex={-1} style={getPanelStyle(phase)} className="surface-sheet relative z-10 w-full max-w-lg max-h-[calc(100dvh-5.5rem)] overflow-y-auto rounded-2xl p-5 text-ink shadow-xl focus:outline-none motion-reduce:transition-none sm:p-6">
         <div className="flex items-center justify-between gap-3">
           <h2 id="riffld-folio-title" className="sr-only">{activeMeta.title}</h2>
-          <div role="tablist" aria-label="Shop counter sections" onKeyDown={handleTabListKeyDown} className="relative grid flex-1 grid-cols-3 rounded-lg border border-ink/12 bg-paper-dark/80 p-1">
+          <div role="tablist" aria-label="Shop counter sections" onKeyDown={(e) => handleTabArrowKey(e, TAB_ORDER, tabIndex, onSelectTab, tabButtonRefs.current)} className="relative grid flex-1 grid-cols-3 rounded-lg border border-ink/12 bg-paper-dark/80 p-1">
             <span aria-hidden="true" style={{ transform: `translateX(${tabIndex * 100}%)` }} className="pointer-events-none absolute top-1 bottom-1 left-1 w-[calc((100%-0.5rem)/3)] rounded-md border border-brass/35 bg-sheet shadow-xs transition-transform duration-300 ease-(--ease-out-quart) motion-reduce:transition-none" />
             {FOLIO_TABS.map(({ id, label }) => {
               const isSelected = displayedTab === id;
@@ -172,10 +178,10 @@ export function CounterFolio({
                 <div className="mt-4 space-y-4">
                   {isAllScope ? (
                     <>
-                      <div role="tablist" aria-label="Member card scope" className="relative grid grid-cols-2 rounded-lg border border-ink/12 bg-paper-dark/65 p-1">
+                      <div role="tablist" aria-label="Member card scope" onKeyDown={(e) => handleTabArrowKey(e, CARD_ORDER, CARD_ORDER.indexOf(cardTab), setCardTab, cardTabButtonRefs.current)} className="relative grid grid-cols-2 rounded-lg border border-ink/12 bg-paper-dark/65 p-1">
                         <span aria-hidden="true" style={{ transform: `translateX(${cardTab === "daily" ? 100 : 0}%)` }} className="pointer-events-none absolute top-1 bottom-1 left-1 w-[calc((100%-0.5rem)/2)] rounded-md border border-brass/35 bg-sheet shadow-xs transition-transform duration-300 ease-(--ease-out-quart) motion-reduce:transition-none" />
                         {CARD_TABS.map(({ id, label }) => (
-                          <button key={id} id={`riffld-card-tab-${id}`} type="button" role="tab" aria-selected={cardTab === id} aria-controls={`riffld-card-panel-${id}`} onClick={() => setCardTab(id)} className={`relative z-10 rounded-md px-3 py-1.5 font-label text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink ${cardTab === id ? "text-ink" : "text-ink-muted hover:text-ink"}`}>{label}</button>
+                          <button key={id} ref={(el) => { cardTabButtonRefs.current[id] = el; }} id={`riffld-card-tab-${id}`} type="button" role="tab" tabIndex={cardTab === id ? 0 : -1} aria-selected={cardTab === id} aria-controls={`riffld-card-panel-${id}`} onClick={() => setCardTab(id)} className={`relative z-10 rounded-md px-3 py-1.5 font-label text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink ${cardTab === id ? "text-ink" : "text-ink-muted hover:text-ink"}`}>{label}</button>
                         ))}
                       </div>
                       <div role="tabpanel" id={`riffld-card-panel-${cardTab}`} aria-labelledby={`riffld-card-tab-${cardTab}`}>
