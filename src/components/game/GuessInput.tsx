@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type KeyboardEvent } from "react";
+import { useMemo, useState, type JSX, type KeyboardEvent } from "react";
 import Fuse from "fuse.js";
 import { Search } from "lucide-react";
 import type { AutocompleteTrack } from "@/types/catalog";
@@ -32,46 +32,39 @@ export function GuessInput({
   isRoundOver = disabled,
   onSubmitGuess,
   onOpenChange,
-}: GuessInputProps) {
+}: GuessInputProps): JSX.Element {
   const [query, setQuery] = useState<string>("");
   const [isOpen, setIsOpen] = useState<boolean>(false);
   const [activeIndex, setActiveIndex] = useState<number>(0);
-  const [selectedTrackId, setSelectedTrackId] = useState<string | null>(null);
+
+  // Memoize index so typing on the 3,082-track All Genres catalog stays responsive.
+  const fuse = useMemo(() => new Fuse(tracks, FUSE_OPTIONS), [tracks]);
 
   const trimmedQuery = query.trim();
   const allMatches: AutocompleteTrack[] =
-    trimmedQuery.length > 0
-      ? new Fuse(tracks, FUSE_OPTIONS).search(trimmedQuery).map((res) => res.item)
-      : [];
+    trimmedQuery.length > 0 ? fuse.search(trimmedQuery).map((res) => res.item) : [];
   const visibleMatches = allMatches.slice(0, MAX_VISIBLE_OPTIONS);
-  const showDropdown = !disabled && isOpen && trimmedQuery.length > 0;
+  const showDropdown = !disabled && !isRoundOver && isOpen && trimmedQuery.length > 0;
+  const safeActiveIndex =
+    visibleMatches.length > 0 ? Math.min(activeIndex, visibleMatches.length - 1) : 0;
 
-  const setOpenState = (next: boolean): void => {
+  const setOpenState = (next: boolean, value: string = query): void => {
     setIsOpen(next);
-    onOpenChange?.(next && query.trim().length > 0);
+    onOpenChange?.(next && value.trim().length > 0);
   };
 
   const commitTrack = (track: AutocompleteTrack): void => {
     if (disabled || guessedTrackIds.has(track.id)) return;
     setQuery("");
-    setSelectedTrackId(null);
     setActiveIndex(0);
-    setIsOpen(false);
-    onOpenChange?.(false);
+    setOpenState(false, "");
     onSubmitGuess(track.id);
   };
 
   const handleSubmit = (): void => {
     if (disabled) return;
-    if (selectedTrackId !== null && !guessedTrackIds.has(selectedTrackId)) {
-      const chosen = tracks.find((t) => t.id === selectedTrackId);
-      if (chosen !== undefined) {
-        commitTrack(chosen);
-        return;
-      }
-    }
     const candidate =
-      visibleMatches[activeIndex] ??
+      visibleMatches[safeActiveIndex] ??
       visibleMatches.find((t) => !guessedTrackIds.has(t.id));
     if (candidate !== undefined && !guessedTrackIds.has(candidate.id)) {
       commitTrack(candidate);
@@ -99,82 +92,89 @@ export function GuessInput({
     }
   };
 
-  const activeOption = visibleMatches[activeIndex];
+  const activeOption = visibleMatches[safeActiveIndex];
   const activeOptionId =
     showDropdown && activeOption !== undefined ? `guess-option-${activeOption.id}` : undefined;
   const canGuess =
-    !disabled &&
-    (selectedTrackId !== null || visibleMatches.some((item) => !guessedTrackIds.has(item.id)));
+    !disabled && visibleMatches.some((item) => !guessedTrackIds.has(item.id));
+  const placeholder = isRoundOver
+    ? "Round over"
+    : channelName === "All Genres"
+      ? `Search ${tracks.length.toLocaleString()} tracks...`
+      : `Search ${channelName}...`;
+  const inputStateClass = isRoundOver
+    ? "border-ink/12 bg-paper-dark/65 text-ink-muted placeholder:text-ink-muted"
+    : showDropdown
+      ? "border-ink/40 bg-sheet text-ink placeholder:text-ink-muted"
+      : "border-ink/20 bg-sheet text-ink placeholder:text-ink-muted hover:border-ink/30 focus:border-ink/45";
 
   return (
-    <div className="space-y-3">
-      <div className={`overflow-hidden rounded-xl border-2 shadow-md transition-colors duration-(--duration-quick) ${isRoundOver ? "border-ink/45 bg-paper-dark text-ink-muted" : "border-ink texture-paper text-ink"}`}>
-        <div className="flex items-center justify-between gap-2 border-b-2 border-label-red/75 px-4 py-2">
-          <label htmlFor="riffld-guess-combobox" className="font-mono text-xs font-bold uppercase tracking-wider text-ink-muted">
-            Crate search
-          </label>
-          <span className="truncate font-marker text-xs text-ink-muted">{channelName}</span>
+    <div className="space-y-2.5">
+      <div className="flex items-stretch gap-2">
+        <label htmlFor="riffld-guess-combobox" className="sr-only">
+          Search song or artist
+        </label>
+        <div className="relative min-w-0 flex-1">
+          <Search
+            className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-ink-muted"
+            strokeWidth={1.75}
+            aria-hidden="true"
+          />
+          <input
+            id="riffld-guess-combobox"
+            type="text"
+            role="combobox"
+            aria-label="Search song or artist"
+            aria-autocomplete="list"
+            aria-expanded={showDropdown}
+            aria-controls="guess-autocomplete-listbox"
+            aria-activedescendant={activeOptionId}
+            disabled={disabled}
+            value={isRoundOver ? "" : query}
+            placeholder={placeholder}
+            onChange={(event) => {
+              const nextValue = event.target.value;
+              setQuery(nextValue);
+              setActiveIndex(0);
+              setOpenState(nextValue.trim().length > 0, nextValue);
+            }}
+            onFocus={() => {
+              if (trimmedQuery.length > 0) setOpenState(true);
+            }}
+            onKeyDown={handleKeyDown}
+            className={`h-11 w-full rounded-xl border py-2 pr-3 pl-10 font-label text-sm shadow-xs transition-colors duration-(--duration-quick) motion-reduce:transition-none focus:outline-2 focus:outline-offset-2 focus:outline-ink disabled:cursor-not-allowed ${inputStateClass}`}
+          />
         </div>
 
-        <div className="px-4 pt-3 pb-2.5">
-          <div className="flex gap-2 border-b border-teal/30 pb-2.5">
-            <div className="relative min-w-0 flex-1">
-              <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-ink-muted" aria-hidden="true" />
-              <input
-                id="riffld-guess-combobox"
-                type="text"
-                role="combobox"
-                aria-label="Search song or artist"
-                aria-autocomplete="list"
-                aria-expanded={showDropdown}
-                aria-controls="guess-autocomplete-listbox"
-                aria-activedescendant={activeOptionId}
-                disabled={disabled}
-                value={isRoundOver ? "" : query}
-                placeholder={isRoundOver ? "Round over" : "Search the crate"}
-                onChange={(event) => {
-                  const nextValue = event.target.value;
-                  setQuery(nextValue);
-                  setSelectedTrackId(null);
-                  setActiveIndex(0);
-                  const nextOpen = nextValue.trim().length > 0;
-                  setIsOpen(nextOpen);
-                  onOpenChange?.(nextOpen);
-                }}
-                onFocus={() => { if (trimmedQuery.length > 0) setOpenState(true); }}
-                onKeyDown={handleKeyDown}
-                className={`w-full rounded-lg border-2 py-2 pr-3 pl-9 font-mono text-sm font-bold placeholder:font-marker placeholder:font-normal focus:outline-2 focus:outline-offset-2 focus:outline-ink disabled:cursor-not-allowed ${isRoundOver ? "border-ink/25 bg-paper-dark/80 text-ink-muted placeholder:text-ink-muted" : showDropdown ? "border-label-red bg-paper text-ink placeholder:text-ink-muted/75" : "border-ink/40 bg-paper/80 text-ink placeholder:text-ink-muted/75 focus:border-ink"}`}
-              />
-            </div>
-
-            <button
-              type="button"
-              disabled={!canGuess}
-              onClick={handleSubmit}
-              className="pressable shrink-0 rounded-lg border-2 border-ink bg-mustard px-4 py-2 font-label text-sm font-bold uppercase tracking-wider text-ink hover:bg-paper-dark disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-            >
-              Guess
-            </button>
-          </div>
-          <div aria-hidden="true" className="h-2.5 border-b border-teal/25" />
-        </div>
+        <button
+          type="button"
+          disabled={!canGuess}
+          onClick={handleSubmit}
+          className="pressable inline-flex h-11 shrink-0 items-center justify-center rounded-xl border border-ink/20 bg-ink px-4 font-label text-sm font-semibold tracking-wide text-sheet hover:bg-ink/90 disabled:cursor-not-allowed disabled:border-ink/12 disabled:bg-paper-dark/70 disabled:text-ink-muted disabled:opacity-75 disabled:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+        >
+          Guess
+        </button>
       </div>
 
       {showDropdown && (
-        <div style={{ animationDuration: "var(--duration-standard)" }} className="animate-paper-in rounded-xl border-2 border-ink texture-paper p-3 text-ink shadow-lg">
+        <div
+          style={{ animationDuration: "var(--duration-standard)" }}
+          className="surface-sheet animate-paper-in overflow-hidden rounded-xl text-ink motion-reduce:animate-none"
+        >
           {visibleMatches.length === 0 ? (
-            <div id="guess-autocomplete-listbox" role="listbox" aria-label="Matching songs" className="rounded-lg border border-dashed border-ink/30 bg-paper-dark/40 py-6 text-center font-marker text-sm text-ink-muted">
-              No match
+            <div id="guess-autocomplete-listbox" role="listbox" aria-label="Matching songs" className="px-4 py-6 text-center text-ink-muted">
+              <p className="font-display text-sm italic text-ink">No matching tracks</p>
+              <p className="mt-0.5 font-mono text-xs text-ink-muted">Try another title or artist</p>
             </div>
           ) : (
-            <ul id="guess-autocomplete-listbox" role="listbox" aria-label="Matching songs" className="space-y-1.5">
+            <ul id="guess-autocomplete-listbox" role="listbox" aria-label="Matching songs" className="divide-y divide-ink/10">
               {visibleMatches.map((track, idx) => (
                 <GuessOption
                   key={track.id}
                   id={`guess-option-${track.id}`}
                   track={track}
                   query={trimmedQuery}
-                  isActive={idx === activeIndex}
+                  isActive={idx === safeActiveIndex}
                   isAlreadyGuessed={guessedTrackIds.has(track.id)}
                   onMouseEnter={() => setActiveIndex(idx)}
                   onSelect={() => commitTrack(track)}
@@ -183,9 +183,13 @@ export function GuessInput({
             </ul>
           )}
 
-          <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-teal/30 pt-2.5 font-mono text-xs text-ink-muted">
-            <span>{allMatches.length} {allMatches.length === 1 ? "match" : "matches"} in {channelName.toLowerCase()}</span>
-            <span className="flex items-center gap-1.5"><Kbd>up</Kbd> <Kbd>dn</Kbd> move <Kbd>esc</Kbd> close</span>
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-ink/12 bg-paper-dark/45 px-3.5 py-2 font-mono text-xs text-ink-muted">
+            <span>
+              {allMatches.length.toLocaleString()} {allMatches.length === 1 ? "match" : "matches"} in {channelName}
+            </span>
+            <span className="hidden items-center gap-1.5 sm:flex">
+              <Kbd>up</Kbd> <Kbd>dn</Kbd> move <Kbd>esc</Kbd> close
+            </span>
           </div>
         </div>
       )}

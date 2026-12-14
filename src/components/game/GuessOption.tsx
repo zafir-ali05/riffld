@@ -32,7 +32,7 @@ export function highlightMatch(text: string, query: string): ReactNode {
   return (
     <>
       {before}
-      <strong className="rounded-xs bg-mustard/45 px-0.5 font-bold text-ink">
+      <strong className="rounded-xs bg-mustard/30 px-0.5 font-semibold text-ink">
         {matched}
       </strong>
       {after}
@@ -49,11 +49,13 @@ export function GuessOption({
   onSelect,
   onMouseEnter,
 }: GuessOptionProps): JSX.Element {
-  const cardStateClass = isAlreadyGuessed
-    ? "cursor-not-allowed border border-ink/20 bg-paper-dark/70 opacity-55"
+  const rowStateClass = isAlreadyGuessed
+    ? isActive
+      ? "cursor-not-allowed bg-paper-dark/70 opacity-60"
+      : "cursor-not-allowed bg-paper-dark/35 opacity-55"
     : isActive
-      ? "cursor-pointer border-2 border-ink border-l-4 border-l-label-red bg-mustard/20 shadow-xs"
-      : "cursor-pointer border border-ink/35 texture-paper hover:border-ink hover:bg-paper-dark/50";
+      ? "cursor-pointer bg-paper-dark"
+      : "cursor-pointer bg-sheet hover:bg-paper-dark/55";
 
   return (
     <li
@@ -67,11 +69,11 @@ export function GuessOption({
           onSelect(track.id);
         }
       }}
-      className={`flex items-center justify-between gap-3 rounded-lg px-3 py-2 transition-colors duration-(--duration-quick) ${cardStateClass}`}
+      className={`flex items-center justify-between gap-3 px-3.5 py-2.5 transition-colors duration-(--duration-quick) motion-reduce:transition-none ${rowStateClass}`}
     >
       <div className="min-w-0">
         <div
-          className={`truncate font-label text-sm font-bold tracking-wide ${
+          className={`truncate font-label text-sm font-medium tracking-tight ${
             isAlreadyGuessed ? "text-ink-muted" : "text-ink"
           }`}
         >
@@ -83,8 +85,8 @@ export function GuessOption({
       </div>
 
       {isAlreadyGuessed ? (
-        <span className="shrink-0 font-mono text-xs uppercase text-ink-muted">
-          guessed
+        <span className="shrink-0 rounded border border-ink/15 bg-paper px-1.5 py-0.5 font-mono text-[11px] uppercase tracking-wider text-ink-muted">
+          Guessed
         </span>
       ) : isActive ? (
         <span className="shrink-0">
