@@ -99,20 +99,20 @@ export function Crate({
     >
       <div
         aria-hidden="true"
-        className="relative mx-2 mt-2 h-13 overflow-hidden rounded-t-md border-x border-t border-ink/15 bg-kraft-dark/65 shadow-inner"
+        className="relative mx-2 mt-2 h-14 overflow-hidden rounded-t-md border-x border-t border-ink/15 bg-kraft-dark/65 shadow-inner"
       >
         <span
-          className={`absolute inset-x-4 top-4 h-12 rounded-t-xs border border-ink/15 shadow-xs transition-transform duration-320 ease-(--ease-out-quart) motion-reduce:transition-none ${
+          className={`absolute inset-x-4 top-5 h-12 rounded-t-xs border border-ink/15 shadow-xs transition-transform duration-320 ease-(--ease-out-quart) motion-reduce:transition-none ${
             isOpen ? "-translate-y-3 -rotate-3" : "-rotate-1 group-hover:-translate-y-1.5"
           } ${PALETTE_INK_BG_CLASS[design.palette.ink]}`}
         />
         <span
-          className={`absolute inset-x-3 top-5 h-12 rounded-t-xs border border-ink/15 shadow-xs transition-transform duration-320 ease-(--ease-out-quart) motion-reduce:transition-none ${
+          className={`absolute inset-x-3 top-6 h-12 rounded-t-xs border border-ink/15 shadow-xs transition-transform duration-320 ease-(--ease-out-quart) motion-reduce:transition-none ${
             isOpen ? "-translate-y-2 rotate-2" : "rotate-1 group-hover:-translate-y-1"
           } ${PALETTE_ACCENT_BG_CLASS[design.palette.accent]}`}
         />
         <span
-          className={`absolute inset-x-2 top-6 flex h-12 items-start justify-between rounded-t-xs border border-ink/15 px-1.5 pt-1 shadow-sm transition-transform duration-320 ease-(--ease-out-quart) motion-reduce:transition-none ${
+          className={`absolute inset-x-2 top-7 flex h-12 items-start justify-between rounded-t-xs border border-ink/15 px-1.5 pt-1 shadow-sm transition-transform duration-320 ease-(--ease-out-quart) motion-reduce:transition-none ${
             isOpen ? "-translate-y-1 rotate-0" : "-rotate-0.5 group-hover:-translate-y-0.5"
           } ${PALETTE_BG_CLASS[design.palette.background]}`}
         >
