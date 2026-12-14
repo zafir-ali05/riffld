@@ -8,6 +8,7 @@ export interface ChannelLinksProps {
   channelName: string;
   dailyEligible: boolean;
   progress?: DailyRoundProgress;
+  showPractice?: boolean;
 }
 
 interface DailyLinkMeta {
@@ -20,14 +21,16 @@ function getDailyLinkMeta(progress?: DailyRoundProgress): DailyLinkMeta {
   if (progress?.status === "won") {
     return {
       label: "Sold",
-      toneClass: "bg-stamp-green text-paper",
+      toneClass:
+        "border-stamp-green/45 bg-stamp-green/12 text-stamp-green hover:bg-stamp-green/18",
       icon: "won",
     };
   }
   if (progress?.status === "lost") {
     return {
       label: "Missed",
-      toneClass: "bg-stamp-red text-paper",
+      toneClass:
+        "border-stamp-red/45 bg-stamp-red/12 text-stamp-red hover:bg-stamp-red/18",
       icon: "lost",
     };
   }
@@ -38,13 +41,15 @@ function getDailyLinkMeta(progress?: DailyRoundProgress): DailyLinkMeta {
   ) {
     return {
       label: "Resume",
-      toneClass: "bg-mustard text-ink",
+      toneClass:
+        "border-mustard/60 bg-mustard/20 text-ink hover:bg-mustard/30",
       icon: "resume",
     };
   }
   return {
     label: "Daily",
-    toneClass: "bg-label-red text-paper",
+    toneClass:
+      "border-label-red/70 bg-label-red text-sheet hover:bg-label-red/90",
     icon: "daily",
   };
 }
@@ -52,30 +57,35 @@ function getDailyLinkMeta(progress?: DailyRoundProgress): DailyLinkMeta {
 function DailyLinkIcon({ icon }: { icon: DailyLinkMeta["icon"] }): JSX.Element {
   switch (icon) {
     case "won":
-      return <Check className="h-3.5 w-3.5 shrink-0" strokeWidth={2.5} aria-hidden="true" />;
+      return <Check className="h-3.5 w-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />;
     case "lost":
-      return <X className="h-3.5 w-3.5 shrink-0" strokeWidth={2.5} aria-hidden="true" />;
+      return <X className="h-3.5 w-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />;
     case "resume":
-      return <Play className="h-3.5 w-3.5 shrink-0 fill-current" aria-hidden="true" />;
+      return <Play className="h-3 w-3 shrink-0 fill-current" aria-hidden="true" />;
     case "daily":
-      return <Disc3 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />;
+      return <Disc3 className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />;
   }
 }
 
 const LINK_BASE_CLASS =
-  "pressable inline-flex items-center gap-1.5 rounded-md border-2 border-ink px-2.5 py-1.5 font-label text-xs font-bold uppercase tracking-wide whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink";
+  "pressable inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 font-label text-xs font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink";
 
 export function ChannelLinks({
   channelId,
   channelName,
   dailyEligible,
   progress,
-}: ChannelLinksProps): JSX.Element {
+  showPractice = true,
+}: ChannelLinksProps): JSX.Element | null {
+  if (!dailyEligible && !showPractice) {
+    return null;
+  }
+
   const encodedId = encodeURIComponent(channelId);
   const dailyMeta = getDailyLinkMeta(progress);
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <div className="flex flex-wrap items-center gap-1.5">
       {dailyEligible ? (
         <TransitionLink
           href={`/daily/${encodedId}`}
@@ -87,14 +97,16 @@ export function ChannelLinks({
         </TransitionLink>
       ) : null}
 
-      <TransitionLink
-        href={`/play/${encodedId}`}
-        ariaLabel={`Practice, ${channelName}`}
-        className={`${LINK_BASE_CLASS} bg-paper text-ink hover:bg-paper-dark`}
-      >
-        <InfinityIcon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-        <span>Practice</span>
-      </TransitionLink>
+      {showPractice ? (
+        <TransitionLink
+          href={`/play/${encodedId}`}
+          ariaLabel={`Practice, ${channelName}`}
+          className={`${LINK_BASE_CLASS} border-ink/15 bg-sheet text-ink hover:border-ink/30 hover:bg-paper-dark/60`}
+        >
+          <InfinityIcon className="h-3.5 w-3.5 shrink-0 text-ink-muted" aria-hidden="true" />
+          <span>Practice</span>
+        </TransitionLink>
+      ) : null}
     </div>
   );
 }
