@@ -20,7 +20,6 @@ export type CrateFilter = "all" | "daily";
 export interface GenrePickerProps {
   rootGenres: readonly RootChannelItem[];
   totalTracks: number;
-  totalMicroGenres?: number;
   activeChannelId?: string;
   initialRootId?: string;
   initialFilter?: CrateFilter;
@@ -44,7 +43,6 @@ function resolveRootId(rootGenres: readonly RootChannelItem[], candidate?: strin
 export function GenrePicker({
   rootGenres,
   totalTracks,
-  totalMicroGenres: _totalMicroGenres,
   activeChannelId,
   initialRootId,
   initialFilter = "all",

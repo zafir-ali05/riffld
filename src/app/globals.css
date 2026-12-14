@@ -32,7 +32,6 @@
 
   --font-display: var(--font-newsreader), Georgia, serif;
   --font-label: var(--font-dm-sans), system-ui, sans-serif;
-  --font-marker: var(--font-newsreader), Georgia, serif;
   --font-mono: var(--font-ibm-plex-mono), monospace;
 
   --ease-groove: cubic-bezier(0.22, 1, 0.36, 1);

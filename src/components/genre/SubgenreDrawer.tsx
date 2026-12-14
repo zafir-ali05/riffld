@@ -5,12 +5,10 @@ import { Disc3, X } from "lucide-react";
 import { ChannelLinks } from "@/components/genre/ChannelLinks";
 import type { CrateFilter } from "@/components/genre/GenrePicker";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
-import type { MicroChannelItem, RootChannelItem, SubgenreSectionItem } from "@/lib/crate-progress";
+import type { MicroChannelItem, RootChannelItem } from "@/lib/crate-progress";
 import { getStaggerDelayMs } from "@/lib/motion";
 import { getSleeveDesign, type SleevePalette } from "@/lib/sleeve";
 import type { DailyRoundProgress } from "@/types/catalog";
-
-export type { MicroChannelItem, RootChannelItem, SubgenreSectionItem };
 
 export interface SubgenreDrawerProps {
   rootGenre: RootChannelItem;
