@@ -1,4 +1,4 @@
-import type { JSX } from "react";
+import type { CSSProperties, JSX } from "react";
 import type { SleeveDesign, SleevePalette, SleevePattern } from "@/lib/sleeve";
 
 export interface RecordSleeveProps {
@@ -9,40 +9,33 @@ export interface RecordSleeveProps {
 }
 
 const PALETTE_BG_CLASS: Record<SleevePalette["background"], string> = {
-  "label-red": "bg-label-red",
-  mustard: "bg-mustard",
-  teal: "bg-teal",
-  paper: "bg-paper",
-  vinyl: "bg-vinyl",
-  kraft: "bg-kraft",
+  "label-red": "bg-label-red", mustard: "bg-mustard", teal: "bg-teal",
+  paper: "bg-paper", vinyl: "bg-vinyl", kraft: "bg-kraft",
 };
-
-const PALETTE_TEXT_CLASS: Record<SleevePalette["ink"], string> = {
-  paper: "text-paper",
-  ink: "text-ink",
-};
-
+const PALETTE_TEXT_CLASS: Record<SleevePalette["ink"], string> = { paper: "text-paper", ink: "text-ink" };
 const PALETTE_ACCENT_BG_CLASS: Record<SleevePalette["accent"], string> = {
-  mustard: "bg-mustard",
-  "label-red": "bg-label-red",
-  teal: "bg-teal",
+  mustard: "bg-mustard", "label-red": "bg-label-red", teal: "bg-teal",
 };
-
 const PALETTE_ACCENT_FILL_CLASS: Record<SleevePalette["accent"], string> = {
-  mustard: "fill-mustard",
-  "label-red": "fill-label-red",
-  teal: "fill-teal",
+  mustard: "fill-mustard", "label-red": "fill-label-red", teal: "fill-teal",
 };
-
 const PALETTE_ACCENT_STROKE_CLASS: Record<SleevePalette["accent"], string> = {
-  mustard: "stroke-mustard",
-  "label-red": "stroke-label-red",
-  teal: "stroke-teal",
+  mustard: "stroke-mustard", "label-red": "stroke-label-red", teal: "stroke-teal",
+};
+const PALETTE_INK_FILL_CLASS: Record<SleevePalette["ink"], string> = { paper: "fill-paper", ink: "fill-ink" };
+
+const PEEK_VINYL_SHEEN_STYLE: CSSProperties = {
+  backgroundImage:
+    "conic-gradient(from 28deg at 50% 50%, transparent 0deg, color-mix(in srgb, var(--color-sheet) 16%, transparent) 22deg, color-mix(in srgb, var(--color-sheet) 5%, transparent) 46deg, transparent 70deg, transparent 180deg, color-mix(in srgb, var(--color-sheet) 14%, transparent) 202deg, color-mix(in srgb, var(--color-sheet) 4%, transparent) 226deg, transparent 250deg, transparent 360deg)",
+  maskImage:
+    "radial-gradient(circle at 50% 50%, transparent 0%, transparent 32%, black 34%, black 95%, transparent 96%)",
+  WebkitMaskImage:
+    "radial-gradient(circle at 50% 50%, transparent 0%, transparent 32%, black 34%, black 95%, transparent 96%)",
 };
 
-const PALETTE_INK_FILL_CLASS: Record<SleevePalette["ink"], string> = {
-  paper: "fill-paper",
-  ink: "fill-ink",
+const RING_WEAR_STYLE: CSSProperties = {
+  backgroundImage:
+    "radial-gradient(circle at 50% 50%, transparent 55%, color-mix(in srgb, var(--color-ink) 9%, transparent) 66%, color-mix(in srgb, var(--color-sheet) 7%, transparent) 71%, transparent 78%)",
 };
 
 const DOT_XS = [18, 40, 62, 84] as const;
@@ -63,15 +56,15 @@ function SleevePatternGraphic({
     case "stripes":
       return (
         <g>
-          <rect x="-10" y="14" width="120" height="10" className={`${accentFill} opacity-45`} />
-          <rect x="-10" y="34" width="120" height="16" className={`${accentFill} opacity-35`} />
-          <rect x="-10" y="58" width="120" height="7" className={`${inkFill} opacity-20`} />
-          <rect x="-10" y="74" width="120" height="12" className={`${accentFill} opacity-45`} />
+          <rect x="-10" y="14" width="120" height="10" className={`${accentFill} opacity-40`} />
+          <rect x="-10" y="34" width="120" height="16" className={`${accentFill} opacity-30`} />
+          <rect x="-10" y="58" width="120" height="7" className={`${inkFill} opacity-15`} />
+          <rect x="-10" y="74" width="120" height="12" className={`${accentFill} opacity-40`} />
         </g>
       );
     case "sunburst":
       return (
-        <g className={`${accentFill} opacity-40`}>
+        <g className={`${accentFill} opacity-35`}>
           <polygon points="50,50 0,0 25,0" />
           <polygon points="50,50 60,0 90,0" />
           <polygon points="50,50 100,20 100,52" />
@@ -82,7 +75,7 @@ function SleevePatternGraphic({
       );
     case "dots":
       return (
-        <g className={`${accentFill} opacity-45`}>
+        <g className={`${accentFill} opacity-40`}>
           {DOT_YS.map((cy) =>
             DOT_XS.map((cx) => <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r="6" />),
           )}
@@ -91,26 +84,26 @@ function SleevePatternGraphic({
     case "bars":
       return (
         <g>
-          <rect x="8" y="42" width="14" height="58" className={`${accentFill} opacity-45`} />
-          <rect x="27" y="24" width="14" height="76" className={`${accentFill} opacity-35`} />
-          <rect x="46" y="54" width="14" height="46" className={`${inkFill} opacity-20`} />
-          <rect x="65" y="16" width="14" height="84" className={`${accentFill} opacity-45`} />
-          <rect x="84" y="36" width="10" height="64" className={`${accentFill} opacity-35`} />
+          <rect x="8" y="42" width="14" height="58" className={`${accentFill} opacity-40`} />
+          <rect x="27" y="24" width="14" height="76" className={`${accentFill} opacity-30`} />
+          <rect x="46" y="54" width="14" height="46" className={`${inkFill} opacity-15`} />
+          <rect x="65" y="16" width="14" height="84" className={`${accentFill} opacity-40`} />
+          <rect x="84" y="36" width="10" height="64" className={`${accentFill} opacity-30`} />
         </g>
       );
     case "rings":
       return (
         <g fill="none">
-          <circle cx="68" cy="34" r="14" strokeWidth="6" className={`${accentStroke} opacity-50`} />
-          <circle cx="68" cy="34" r="28" strokeWidth="5" className={`${accentStroke} opacity-35`} />
-          <circle cx="68" cy="34" r="42" strokeWidth="4" className={`${accentStroke} opacity-25`} />
+          <circle cx="68" cy="34" r="14" strokeWidth="6" className={`${accentStroke} opacity-45`} />
+          <circle cx="68" cy="34" r="28" strokeWidth="5" className={`${accentStroke} opacity-30`} />
+          <circle cx="68" cy="34" r="42" strokeWidth="4" className={`${accentStroke} opacity-20`} />
         </g>
       );
     case "split":
       return (
         <g>
-          <polygon points="0,0 100,0 0,100" className={`${accentFill} opacity-35`} />
-          <circle cx="68" cy="68" r="18" className={`${inkFill} opacity-20`} />
+          <polygon points="0,0 100,0 0,100" className={`${accentFill} opacity-30`} />
+          <circle cx="68" cy="68" r="18" className={`${inkFill} opacity-15`} />
         </g>
       );
   }
@@ -131,50 +124,50 @@ export function RecordSleeve({
     ? "line-clamp-2 font-display text-xs leading-tight"
     : "line-clamp-2 font-display text-base leading-tight sm:text-lg";
   const artistClass = isSmall
-    ? "mt-0.5 truncate font-label text-[11px] font-medium opacity-90"
-    : "mt-1 truncate font-label text-xs font-semibold uppercase tracking-wide opacity-90";
+    ? "mt-0.5 truncate font-label text-[11px] font-medium opacity-85"
+    : "mt-1 truncate font-label text-xs font-medium uppercase tracking-wide opacity-85";
 
   return (
     <div className={`relative inline-block max-w-full select-none ${wrapperPadClass}`}>
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute top-[4%] right-0 z-0 aspect-square h-[92%] animate-sleeve-slide"
+        className="pointer-events-none absolute top-[4%] right-0 z-0 aspect-square h-[92%] animate-sleeve-slide motion-reduce:animate-none"
       >
-        <svg viewBox="0 0 100 100" className="h-full w-full drop-shadow-sm">
-          <circle cx="50" cy="50" r="48" strokeWidth="2.5" className="fill-vinyl stroke-ink" />
-          <circle cx="50" cy="50" r="40" fill="none" strokeWidth="1.2" className="stroke-vinyl-groove" />
-          <circle cx="50" cy="50" r="32" fill="none" strokeWidth="1" className="stroke-vinyl-groove" />
-          <circle cx="50" cy="50" r="24" fill="none" strokeWidth="1" className="stroke-vinyl-groove" />
+        <svg viewBox="0 0 100 100" className="h-full w-full drop-shadow-md">
+          <circle cx="50" cy="50" r="48" strokeWidth="1.2" className="fill-vinyl stroke-metal-dark/60" />
+          <circle cx="50" cy="50" r="41" fill="none" strokeWidth="0.8" className="stroke-vinyl-groove" />
+          <circle cx="50" cy="50" r="35" fill="none" strokeWidth="0.6" className="stroke-ink/70" />
+          <circle cx="50" cy="50" r="29" fill="none" strokeWidth="0.8" className="stroke-vinyl-groove" />
+          <circle cx="50" cy="50" r="23" fill="none" strokeWidth="0.6" className="stroke-ink/70" />
           <circle
             cx="50"
             cy="50"
             r="16"
-            strokeWidth="1.5"
-            className={`${PALETTE_ACCENT_FILL_CLASS[design.palette.accent]} stroke-ink`}
+            strokeWidth="0.9"
+            className={`${PALETTE_ACCENT_FILL_CLASS[design.palette.accent]} stroke-ink/50`}
           />
-          <circle cx="50" cy="50" r="3.5" strokeWidth="1" className="fill-paper stroke-ink" />
+          <circle cx="50" cy="50" r="3.2" strokeWidth="0.8" className="fill-paper stroke-ink/55" />
         </svg>
+        <div className="pointer-events-none absolute inset-0 rounded-full" style={PEEK_VINYL_SHEEN_STYLE} />
       </div>
 
       <div
-        className={`relative z-10 flex aspect-square flex-col justify-between overflow-hidden rounded-lg border-2 border-ink shadow-md ${sleeveSizeClass} ${PALETTE_BG_CLASS[design.palette.background]} ${PALETTE_TEXT_CLASS[design.palette.ink]}`}
+        className={`relative z-10 flex aspect-square flex-col justify-between overflow-hidden rounded-md border border-ink/20 shadow-md ring-1 ring-inset ring-sheet/15 ${sleeveSizeClass} ${PALETTE_BG_CLASS[design.palette.background]} ${PALETTE_TEXT_CLASS[design.palette.ink]}`}
       >
-        <svg
-          viewBox="0 0 100 100"
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 h-full w-full"
-        >
+        <svg viewBox="0 0 100 100" aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full">
           <g transform={`rotate(${design.rotationDeg} 50 50)`}>
             <SleevePatternGraphic pattern={design.pattern} palette={design.palette} />
           </g>
         </svg>
+        <span aria-hidden="true" className="pointer-events-none absolute inset-0 texture-paper opacity-20 mix-blend-soft-light" />
+        <span aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-65" style={RING_WEAR_STYLE} />
 
         <div className="relative z-10 flex items-center justify-between gap-1.5">
           <span
             aria-hidden="true"
-            className={`shrink-0 rounded-xs border border-ink/40 ${isSmall ? "h-1.5 w-5" : "h-2 w-7"} ${PALETTE_ACCENT_BG_CLASS[design.palette.accent]}`}
+            className={`shrink-0 rounded-xs border border-ink/20 ${isSmall ? "h-1.5 w-5" : "h-2 w-7"} ${PALETTE_ACCENT_BG_CLASS[design.palette.accent]}`}
           />
-          <span className="font-mono text-[10px] font-bold tracking-wider uppercase">
+          <span className="font-mono text-[10px] font-medium tracking-wider uppercase opacity-90">
             {design.catalogNumber}
           </span>
         </div>
