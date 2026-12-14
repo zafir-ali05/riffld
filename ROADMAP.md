@@ -178,12 +178,12 @@ Replace the dark zinc dashboard with an independent record shop visual world. De
 Recalibrate the visual world into a sunlit archival desk: warm paper tones, tactile walnut and brushed aluminum hardware, editorial serif/sans/mono typography, and an instant-play centered listening booth. Designed in [the archival desk UI spec](./docs/superpowers/specs/2026-12-13-archival-desk-ui-design.md) and tracked in [the archival desk implementation plan](./docs/superpowers/plans/2026-12-13-archival-desk-ui.md).
 
 - [x] **9.1 Sunlit archival theme tokens, typography, and surface utilities** (`src/app/globals.css`, `src/app/layout.tsx`)
-- [ ] **9.2 Persistent All-Genres Practice stats and share URL support** (`src/lib/`, `src/hooks/`)
-- [ ] **9.3 Redesigned Riffld logo, centered archival header, modals, and stamps** (`src/components/ui/`)
-- [ ] **9.4 Server-safe crate tree helper and realistic Crate Picker modal** (`src/lib/`, `src/components/genre/`)
-- [ ] **9.5 Realistic walnut and brushed-aluminum turntable** (`src/components/game/Turntable.tsx`, `src/components/game/SnippetPlayer.tsx`)
-- [ ] **9.6 Memoized-Fuse archival search and linen sleeve-back tracklist** (`src/components/game/GuessInput.tsx`, `src/components/game/GuessList.tsx`, `src/components/game/GuessOption.tsx`)
-- [ ] **9.7 Centered middle-third booth and instant-play All-Genres homepage** (`src/app/`, `src/components/game/`)
-- [ ] **9.8 Realistic sleeve reveal, thermal receipt, preview player, and sunlit finale** (`src/components/game/`)
-- [ ] **9.9 Archival Crate 404 page and cartoon-artifact sweep** (`src/app/not-found.tsx`, `src/app/globals.css`)
-- [ ] **9.10 Final audit, screenshots, and documentation**
+- [x] **9.2 Persistent All-Genres Practice stats and share URL support** (`src/lib/`, `src/hooks/`)
+- [x] **9.3 Redesigned Riffld logo, centered archival header, modals, and stamps** (`src/components/ui/`)
+- [x] **9.4 Server-safe crate tree helper and realistic Crate Picker modal** (`src/lib/`, `src/components/genre/`)
+- [x] **9.5 Realistic walnut and brushed-aluminum turntable** (`src/components/game/Turntable.tsx`, `src/components/game/SnippetPlayer.tsx`)
+- [x] **9.6 Memoized-Fuse archival search and linen sleeve-back tracklist** (`src/components/game/GuessInput.tsx`, `src/components/game/GuessList.tsx`, `src/components/game/GuessOption.tsx`)
+- [x] **9.7 Centered middle-third booth and instant-play All-Genres homepage** (`src/app/`, `src/components/game/`)
+- [x] **9.8 Realistic sleeve reveal, thermal receipt, preview player, and sunlit finale** (`src/components/game/`)
+- [x] **9.9 Archival Crate 404 page and cartoon-artifact sweep** (`src/app/not-found.tsx`, `src/app/globals.css`)
+- [x] **9.10 Final audit, screenshots, and documentation**
