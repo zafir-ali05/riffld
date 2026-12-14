@@ -1,37 +1,26 @@
 import type { Metadata } from "next";
-import {
-  Courier_Prime,
-  Oswald,
-  Permanent_Marker,
-  Shrikhand,
-} from "next/font/google";
+import { DM_Sans, IBM_Plex_Mono, Newsreader } from "next/font/google";
 import "./globals.css";
 
-const shrikhand = Shrikhand({
+const newsreader = Newsreader({
   subsets: ["latin"],
-  weight: "400",
+  weight: ["400", "500", "600"],
+  style: ["normal", "italic"],
   display: "swap",
-  variable: "--font-shrikhand",
+  variable: "--font-newsreader",
 });
 
-const oswald = Oswald({
+const dmSans = DM_Sans({
   subsets: ["latin"],
   display: "swap",
-  variable: "--font-oswald",
+  variable: "--font-dm-sans",
 });
 
-const permanentMarker = Permanent_Marker({
+const ibmPlexMono = IBM_Plex_Mono({
   subsets: ["latin"],
-  weight: "400",
+  weight: ["400", "500", "600"],
   display: "swap",
-  variable: "--font-permanent-marker",
-});
-
-const courierPrime = Courier_Prime({
-  subsets: ["latin"],
-  weight: ["400", "700"],
-  display: "swap",
-  variable: "--font-courier-prime",
+  variable: "--font-ibm-plex-mono",
 });
 
 export const metadata: Metadata = {
@@ -47,9 +36,9 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${shrikhand.variable} ${oswald.variable} ${permanentMarker.variable} ${courierPrime.variable}`}
+      className={`${newsreader.variable} ${dmSans.variable} ${ibmPlexMono.variable}`}
     >
-      <body className="min-h-screen texture-wood text-ink font-label antialiased">
+      <body className="min-h-screen texture-paper text-ink font-label antialiased">
         <div
           aria-hidden="true"
           className="fixed inset-0 pointer-events-none -z-10 ambient-lamp animate-lamp-breathe"
