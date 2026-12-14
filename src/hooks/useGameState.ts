@@ -6,7 +6,9 @@ import {
   getBrowserLocalStorage,
   loadDailyProgress,
   loadGenreStats,
+  loadPracticeAllStats,
   recordGenreRoundResult,
+  recordPracticeAllRoundResult,
   saveDailyProgress,
   type StorageLike,
 } from "@/hooks/useLocalStats";
@@ -417,6 +419,29 @@ export interface UseInfiniteGameOptions {
   genreId: string;
   tracks: readonly Track[];
   random?: () => number;
+  storage?: StorageLike | null;
+}
+
+export function applyInfiniteAllRoundCompletion(options: {
+  genreId: string;
+  status: RoundStatus;
+  attempt: number;
+  storage?: StorageLike | null;
+}): LocalGenreStats | null {
+  if (
+    options.genreId !== "all" ||
+    (options.status !== "won" && options.status !== "lost")
+  ) {
+    return null;
+  }
+
+  return recordPracticeAllRoundResult(
+    {
+      won: options.status === "won",
+      attempt: options.attempt,
+    },
+    options.storage,
+  );
 }
 
 export type UseGameStateOptions = UseDailyGameOptions | UseInfiniteGameOptions;
@@ -516,12 +541,17 @@ export function useGameState(options: UseGameStateOptions): UseGameStateResult {
   const initialPuzzle =
     options.mode === "daily" ? options.initialPuzzle : undefined;
   const fetchImpl = options.mode === "daily" ? options.fetchImpl : undefined;
-  const customStorage = options.mode === "daily" ? options.storage : undefined;
+  const customStorage = options.storage;
 
   useEffect(() => {
     let active = true;
-    const storage = customStorage ?? getBrowserLocalStorage();
-    setStats(loadGenreStats(genreId, storage));
+    const storage =
+      customStorage !== undefined ? customStorage : getBrowserLocalStorage();
+    setStats(
+      mode === "infinite" && genreId === "all"
+        ? loadPracticeAllStats(storage)
+        : loadGenreStats(genreId, storage),
+    );
 
     if (mode !== "daily") {
       return () => {
@@ -641,6 +671,18 @@ export function useGameState(options: UseGameStateOptions): UseGameStateResult {
         target,
       );
       setRoundState(nextState);
+      const updatedStats = applyInfiniteAllRoundCompletion({
+        genreId,
+        status: nextState.status,
+        attempt: roundState.attempt,
+        storage:
+          options.storage !== undefined
+            ? options.storage
+            : getBrowserLocalStorage(),
+      });
+      if (updatedStats !== null) {
+        setStats(updatedStats);
+      }
       setError(null);
       const lastGuess = nextState.guesses[nextState.guesses.length - 1];
       return lastGuess?.feedback ?? null;

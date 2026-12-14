@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  PRACTICE_ALL_STORAGE_KEY,
   STATS_STORAGE_KEY,
   STORAGE_VERSION,
   computeUpdatedGenreStats,
@@ -9,10 +10,12 @@ import {
   loadAllGenreStats,
   loadDailyProgress,
   loadGenreStats,
+  loadPracticeAllStats,
   loadRecordCollection,
   migrateDailyProgress,
   migrateStatsStore,
   recordGenreRoundResult,
+  recordPracticeAllRoundResult,
   saveDailyProgress,
   saveGenreStats,
   type EnumerableStorageLike,
@@ -678,5 +681,73 @@ describe("loadRecordCollection", () => {
 
   it("returns an empty list for null storage", () => {
     expect(loadRecordCollection(null)).toEqual([]);
+  });
+});
+
+describe("All-Genres Practice persistent stats", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-12-13T12:00:00.000Z"));
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("returns default stats for null storage and corrupt JSON without touching daily stats key", () => {
+    expect(PRACTICE_ALL_STORAGE_KEY).toBe("riffld:v1:practice:all");
+    expect(loadPracticeAllStats(null)).toEqual(createDefaultGenreStats());
+
+    const storage = new MemoryStorage();
+    storage.setItem(PRACTICE_ALL_STORAGE_KEY, "{corrupt-json!!!");
+    expect(loadPracticeAllStats(storage)).toEqual(createDefaultGenreStats());
+    expect(storage.getItem(STATS_STORAGE_KEY)).toBeNull();
+
+    storage.setItem(PRACTICE_ALL_STORAGE_KEY, JSON.stringify(["not", "an", "object"]));
+    expect(loadPracticeAllStats(storage)).toEqual(createDefaultGenreStats());
+    expect(storage.getItem(STATS_STORAGE_KEY)).toBeNull();
+  });
+
+  it("records wins and losses across multiple rounds on the same UTC day without touching daily stats", () => {
+    const storage = new MemoryStorage();
+
+    const win1 = recordPracticeAllRoundResult({ won: true, attempt: 1 }, storage);
+    expect(win1).toEqual({
+      gamesPlayed: 1,
+      wins: 1,
+      currentStreak: 1,
+      maxStreak: 1,
+      guessDistribution: [0, 1, 0, 0, 0, 0],
+    });
+
+    const win2 = recordPracticeAllRoundResult({ won: true, attempt: 3 }, storage);
+    expect(win2).toEqual({
+      gamesPlayed: 2,
+      wins: 2,
+      currentStreak: 2,
+      maxStreak: 2,
+      guessDistribution: [0, 1, 0, 1, 0, 0],
+    });
+
+    const loss = recordPracticeAllRoundResult({ won: false, attempt: 5 }, storage);
+    expect(loss).toEqual({
+      gamesPlayed: 3,
+      wins: 2,
+      currentStreak: 0,
+      maxStreak: 2,
+      guessDistribution: [0, 1, 0, 1, 0, 0],
+    });
+
+    const win3 = recordPracticeAllRoundResult({ won: true, attempt: 0 }, storage);
+    expect(win3).toEqual({
+      gamesPlayed: 4,
+      wins: 3,
+      currentStreak: 1,
+      maxStreak: 2,
+      guessDistribution: [1, 1, 0, 1, 0, 0],
+    });
+
+    expect(loadPracticeAllStats(storage)).toEqual(win3);
+    expect(storage.getItem(STATS_STORAGE_KEY)).toBeNull();
   });
 });

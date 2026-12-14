@@ -135,6 +135,37 @@ describe("share-text formatter (src/lib/share.ts)", () => {
       ].join("\n"),
     );
   });
+
+  it("uses the base appUrl without /daily/all when genreId is 'all'", () => {
+    const allText = formatShareText({
+      puzzleNumber: 42,
+      genreId: "all",
+      genreName: "All Genres",
+      guesses: ["wrong", "correct"],
+      streak: 3,
+      appUrl: "https://riffld.app",
+    });
+
+    expect(allText).toBe(
+      [
+        "Riffld #42 · All Genres · 2/6",
+        "🟥🟩⬛⬛⬛⬛",
+        "Streak: 3",
+        "https://riffld.app",
+      ].join("\n"),
+    );
+
+    const popText = formatShareText({
+      puzzleNumber: 42,
+      genreId: "pop",
+      genreName: "Pop",
+      guesses: ["wrong", "correct"],
+      streak: 3,
+      appUrl: "https://riffld.app",
+    });
+
+    expect(popText.endsWith("https://riffld.app/daily/pop")).toBe(true);
+  });
 });
 
 describe("deterministic daily selector and opaque tokens (src/lib/server/daily.ts)", () => {

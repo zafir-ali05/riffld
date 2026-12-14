@@ -18,6 +18,7 @@ import {
 
 export const STORAGE_VERSION = 1;
 export const STATS_STORAGE_KEY = "riffld:v1:stats";
+export const PRACTICE_ALL_STORAGE_KEY = "riffld:v1:practice:all";
 
 const MS_PER_UTC_DAY = 86_400_000;
 const MAX_SNIPPET_MS =
@@ -32,6 +33,11 @@ export interface StorageLike {
 export interface StatsStoreEnvelope {
   version: number;
   genres: Record<string, LocalGenreStats>;
+}
+
+export interface PracticeAllStoreEnvelope {
+  version: number;
+  stats: LocalGenreStats;
 }
 
 export type StatsStoreMigrator = (
@@ -385,6 +391,75 @@ export function recordGenreRoundResult(
   const current = loadGenreStats(genreId, storage);
   const updated = computeUpdatedGenreStats(current, input);
   saveGenreStats(genreId, updated, storage);
+  return updated;
+}
+
+export function loadPracticeAllStats(
+  storage: StorageLike | null = getBrowserLocalStorage(),
+): LocalGenreStats {
+  if (storage === null) {
+    return createDefaultGenreStats();
+  }
+
+  try {
+    const raw = storage.getItem(PRACTICE_ALL_STORAGE_KEY);
+    if (raw === null) {
+      return createDefaultGenreStats();
+    }
+
+    const parsed: unknown = JSON.parse(raw);
+    if (!isRecord(parsed) || !isRecord(parsed.stats)) {
+      return createDefaultGenreStats();
+    }
+
+    return sanitizeGenreStats(parsed.stats);
+  } catch {
+    return createDefaultGenreStats();
+  }
+}
+
+export function recordPracticeAllRoundResult(
+  input: Pick<RecordRoundResultInput, "won" | "attempt">,
+  storage: StorageLike | null = getBrowserLocalStorage(),
+): LocalGenreStats {
+  const base = loadPracticeAllStats(storage);
+  const nextDistribution: GuessDistribution = [...base.guessDistribution];
+
+  let nextCurrentStreak = 0;
+  let nextWins = base.wins;
+
+  if (input.won) {
+    nextWins += 1;
+    nextCurrentStreak = base.currentStreak + 1;
+
+    const clampedAttempt = Number.isFinite(input.attempt)
+      ? Math.min(Math.max(0, Math.trunc(input.attempt)), MAX_ATTEMPTS - 1)
+      : 0;
+    const currentBucketCount = nextDistribution[clampedAttempt] ?? 0;
+    nextDistribution[clampedAttempt] = currentBucketCount + 1;
+  }
+
+  const nextMaxStreak = Math.max(base.maxStreak, nextCurrentStreak);
+  const updated: LocalGenreStats = {
+    gamesPlayed: base.gamesPlayed + 1,
+    wins: nextWins,
+    currentStreak: nextCurrentStreak,
+    maxStreak: nextMaxStreak,
+    guessDistribution: nextDistribution,
+  };
+
+  if (storage !== null) {
+    try {
+      const envelope: PracticeAllStoreEnvelope = {
+        version: STORAGE_VERSION,
+        stats: updated,
+      };
+      storage.setItem(PRACTICE_ALL_STORAGE_KEY, JSON.stringify(envelope));
+    } catch {
+      // Ignore storage quota or private mode write errors.
+    }
+  }
+
   return updated;
 }
 

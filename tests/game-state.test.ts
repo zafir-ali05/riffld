@@ -7,6 +7,7 @@ import {
   type AudioSnippetState,
 } from "@/hooks/useAudioSnippet";
 import {
+  applyInfiniteAllRoundCompletion,
   createInitialRoundState,
   createInfiniteSessionPool,
   getUnlockedSnippetDurationMs,
@@ -16,8 +17,10 @@ import {
   submitInfiniteRoundGuess,
 } from "@/hooks/useGameState";
 import {
+  PRACTICE_ALL_STORAGE_KEY,
   loadDailyProgress,
   loadGenreStats,
+  loadPracticeAllStats,
   type StorageLike,
 } from "@/hooks/useLocalStats";
 import { SNIPPET_DURATIONS_MS, type Track } from "@/types/catalog";
@@ -431,5 +434,59 @@ describe("Audio snippet controller (src/hooks/useAudioSnippet.ts)", () => {
     expect(controller.getState().status).toBe("playing");
     expect(controller.getState().error).toBeNull();
     controller.destroy();
+  });
+});
+
+describe("applyInfiniteAllRoundCompletion", () => {
+  it("persists and returns updated stats only for genreId 'all' when status is won or lost", () => {
+    const storage = new MemoryStorage();
+
+    expect(
+      applyInfiniteAllRoundCompletion({
+        genreId: "pop",
+        status: "won",
+        attempt: 1,
+        storage,
+      }),
+    ).toBeNull();
+    expect(
+      applyInfiniteAllRoundCompletion({
+        genreId: "all",
+        status: "playing",
+        attempt: 1,
+        storage,
+      }),
+    ).toBeNull();
+    expect(storage.getItem(PRACTICE_ALL_STORAGE_KEY)).toBeNull();
+
+    const wonStats = applyInfiniteAllRoundCompletion({
+      genreId: "all",
+      status: "won",
+      attempt: 2,
+      storage,
+    });
+    expect(wonStats).toEqual({
+      gamesPlayed: 1,
+      wins: 1,
+      currentStreak: 1,
+      maxStreak: 1,
+      guessDistribution: [0, 0, 1, 0, 0, 0],
+    });
+    expect(loadPracticeAllStats(storage)).toEqual(wonStats);
+
+    const lostStats = applyInfiniteAllRoundCompletion({
+      genreId: "all",
+      status: "lost",
+      attempt: 5,
+      storage,
+    });
+    expect(lostStats).toEqual({
+      gamesPlayed: 2,
+      wins: 1,
+      currentStreak: 0,
+      maxStreak: 1,
+      guessDistribution: [0, 0, 1, 0, 0, 0],
+    });
+    expect(loadPracticeAllStats(storage)).toEqual(lostStats);
   });
 });

@@ -98,7 +98,8 @@ export function formatShareText(options: ShareTextOptions): string {
     lines.push(`Streak: ${streak}`);
   }
 
-  lines.push(`${baseUrl}/daily/${genreId}`);
+  const shareUrl = genreId === "all" ? baseUrl : `${baseUrl}/daily/${genreId}`;
+  lines.push(shareUrl);
 
   return lines.join("\n");
 }
