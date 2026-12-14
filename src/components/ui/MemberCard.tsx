@@ -29,17 +29,24 @@ export function MemberCard({
 
   return (
     <div className="space-y-5">
-      <div className="rounded-xl border-2 border-ink texture-kraft p-4 text-ink shadow-sm">
+      <div className="rounded-xl border border-ink/12 bg-paper-dark/45 p-4 text-ink">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="font-marker text-base text-ink">{scopeLabel}</span>
+          <div>
+            <div className="font-mono text-[10px] uppercase tracking-widest text-ink-muted">
+              Member card
+            </div>
+            <div className="font-display text-lg leading-tight text-ink">
+              {scopeLabel}
+            </div>
+          </div>
           {filledCards > 0 ? (
-            <span className="rounded border border-ink bg-paper px-2 py-0.5 font-mono text-xs font-bold text-ink">
+            <span className="rounded-md border border-ink/15 bg-sheet px-2 py-0.5 font-mono text-[11px] font-medium text-ink">
               Cards filled: {filledCards}
             </span>
           ) : null}
         </div>
 
-        <div aria-hidden="true" className="mt-3 grid grid-cols-5 gap-2.5">
+        <div aria-hidden="true" className="mt-3.5 grid grid-cols-5 gap-2.5">
           {PUNCH_SLOTS.map((slot) => {
             const isPunched = slot < punched;
             return (
@@ -47,12 +54,12 @@ export function MemberCard({
                 key={slot}
                 className={
                   isPunched
-                    ? "flex h-9 items-center justify-center rounded-full border-2 border-ink bg-wood-dark shadow-inner"
-                    : "flex h-9 items-center justify-center rounded-full border-2 border-dashed border-ink/50 bg-paper/75 font-mono text-xs font-bold text-ink"
+                    ? "mx-auto flex h-9 w-9 items-center justify-center rounded-full border border-ink/25 bg-wood-dark shadow-inner"
+                    : "mx-auto flex h-9 w-9 items-center justify-center rounded-full border border-dashed border-ink/25 bg-sheet/85 font-mono text-xs text-ink-muted"
                 }
               >
                 {isPunched ? (
-                  <span className="h-2 w-2 rounded-full border border-kraft-dark/50 bg-wood" />
+                  <span className="h-2.5 w-2.5 rounded-full border border-kraft-dark/30 bg-wood" />
                 ) : (
                   <span>{slot + 1}</span>
                 )}
@@ -67,12 +74,12 @@ export function MemberCard({
         {statItems.map((item) => (
           <div
             key={item.label}
-            className="rounded-lg border border-ink/25 bg-paper-dark/60 p-3"
+            className="rounded-lg border border-ink/12 bg-sheet p-3"
           >
-            <div className="font-mono text-xs uppercase text-ink-muted">
+            <div className="font-mono text-[11px] uppercase tracking-wider text-ink-muted">
               {item.label}
             </div>
-            <div className="mt-1 font-display text-2xl leading-none text-ink">
+            <div className="mt-1 font-display text-2xl leading-none tabular-nums text-ink">
               {item.value}
             </div>
           </div>
@@ -80,7 +87,7 @@ export function MemberCard({
       </div>
 
       <div>
-        <h3 className="mb-2.5 font-mono text-xs uppercase tracking-wider text-ink-muted">
+        <h3 className="mb-2.5 font-mono text-[11px] uppercase tracking-wider text-ink-muted">
           Guess distribution
         </h3>
         <div className="space-y-1.5">
@@ -92,7 +99,7 @@ export function MemberCard({
                 key={idx}
                 className="flex items-center gap-2.5 font-mono text-xs"
               >
-                <span aria-hidden="true" className="w-3 font-bold text-ink">
+                <span aria-hidden="true" className="w-3 font-medium text-ink-muted">
                   {idx + 1}
                 </span>
                 <span className="sr-only">Try {idx + 1}:</span>
@@ -101,14 +108,10 @@ export function MemberCard({
                     style={{ width: `${widthPercent}%` }}
                     className={
                       hasCount
-                        ? "flex h-6 min-w-9 items-center justify-between gap-1.5 rounded-r border border-ink bg-mustard px-2 font-bold text-ink"
-                        : "flex h-6 min-w-9 items-center justify-between gap-1.5 rounded-r border border-ink/30 bg-paper-dark px-2 text-ink-muted"
+                        ? "flex h-6 min-w-8 items-center justify-end rounded-r border border-ink/20 bg-mustard/85 px-2 font-medium tabular-nums text-ink"
+                        : "flex h-6 min-w-8 items-center justify-end rounded-r border border-ink/12 bg-paper-dark/60 px-2 tabular-nums text-ink-muted"
                     }
                   >
-                    <span
-                      aria-hidden="true"
-                      className="h-1.5 w-1.5 shrink-0 rounded-full border border-ink/60 bg-paper"
-                    />
                     <span>{count}</span>
                   </div>
                 </div>

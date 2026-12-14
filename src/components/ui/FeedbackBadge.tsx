@@ -14,25 +14,25 @@ const FEEDBACK_META: Record<GuessFeedback, FeedbackMeta> = {
     stampLabel: "Sold",
     description: "correct song",
     ariaLabel: "Correct song",
-    stampClass: "border-stamp-green text-stamp-green",
+    stampClass: "border-stamp-green/75 ring-stamp-green/25 text-stamp-green",
   },
   artist: {
     stampLabel: "Artist",
     description: "right artist, wrong song",
     ariaLabel: "Right artist, wrong song",
-    stampClass: "border-stamp-blue text-stamp-blue",
+    stampClass: "border-stamp-blue/75 ring-stamp-blue/25 text-stamp-blue",
   },
   wrong: {
     stampLabel: "Nope",
     description: "wrong artist and song",
     ariaLabel: "Wrong artist and song",
-    stampClass: "border-stamp-red text-stamp-red",
+    stampClass: "border-stamp-red/75 ring-stamp-red/25 text-stamp-red",
   },
   skipped: {
     stampLabel: "Skip",
     description: "skipped attempt",
     ariaLabel: "Skipped attempt",
-    stampClass: "border-ink-muted text-ink-muted",
+    stampClass: "border-ink-muted/65 ring-ink-muted/20 text-ink-muted",
   },
 };
 
@@ -49,13 +49,13 @@ export function FeedbackIcon({
 }) {
   switch (feedback) {
     case "correct":
-      return <Check className={className} strokeWidth={2.5} aria-hidden="true" />;
+      return <Check className={className} strokeWidth={1.75} aria-hidden="true" />;
     case "artist":
-      return <User className={className} strokeWidth={2.5} aria-hidden="true" />;
+      return <User className={className} strokeWidth={1.75} aria-hidden="true" />;
     case "wrong":
-      return <X className={className} strokeWidth={2.5} aria-hidden="true" />;
+      return <X className={className} strokeWidth={1.75} aria-hidden="true" />;
     case "skipped":
-      return <SkipForward className={className} strokeWidth={2.2} aria-hidden="true" />;
+      return <SkipForward className={className} strokeWidth={1.75} aria-hidden="true" />;
   }
 }
 
@@ -69,14 +69,14 @@ export function Stamp({
   const meta = getFeedbackMeta(feedback);
   const sizeClass =
     size === "lg"
-      ? "border-4 px-3 py-1 text-sm tracking-widest gap-1.5"
-      : "border-2 px-2 py-0.5 text-xs tracking-wider gap-1";
+      ? "px-3 py-1 text-sm tracking-widest gap-1.5 ring-offset-2"
+      : "px-2 py-0.5 text-[11px] tracking-wider gap-1 ring-offset-1";
 
   return (
     <span
       role="img"
       aria-label={meta.ariaLabel}
-      className={`inline-flex shrink-0 -rotate-4 animate-stamp-land select-none items-center justify-center rounded-sm font-label font-bold uppercase leading-none ${sizeClass} ${meta.stampClass}`}
+      className={`inline-flex shrink-0 -rotate-2 animate-stamp-land select-none items-center justify-center rounded-sm border border-dashed bg-sheet/85 ring-1 ring-offset-sheet font-mono font-semibold uppercase leading-none opacity-95 ${sizeClass} ${meta.stampClass}`}
     >
       <FeedbackIcon
         feedback={feedback}
@@ -89,7 +89,7 @@ export function Stamp({
 
 export function Kbd({ children }: { children: string }) {
   return (
-    <kbd className="inline-flex items-center justify-center rounded-sm border border-ink/40 border-b-2 border-b-ink bg-paper px-1.5 py-0.5 font-mono text-[11px] font-semibold leading-none text-ink">
+    <kbd className="inline-flex items-center justify-center rounded border border-ink/20 border-b-2 border-b-ink/30 bg-paper-dark px-1.5 py-0.5 font-mono text-[11px] font-medium leading-none text-ink shadow-xs">
       {children}
     </kbd>
   );

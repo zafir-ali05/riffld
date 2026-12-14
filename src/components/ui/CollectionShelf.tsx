@@ -49,8 +49,8 @@ export function CollectionShelf(): JSX.Element {
 
   if (entries.length === 0) {
     return (
-      <div className="mt-4 rounded-xl border-2 border-ink texture-wood p-5 text-center shadow-inner">
-        <div className="mx-auto max-w-xs rounded-lg border border-ink/30 texture-paper px-4 py-5">
+      <div className="mt-4 rounded-xl border border-ink/20 surface-walnut p-5 text-center">
+        <div className="mx-auto max-w-xs rounded-lg border border-ink/15 bg-sheet px-4 py-5 shadow-md">
           <p className="font-display text-lg text-ink">Shelf is empty</p>
           <p className="mt-1 font-mono text-xs text-ink-muted">
             Finished dailies land here.
@@ -69,7 +69,7 @@ export function CollectionShelf(): JSX.Element {
 
   return (
     <div className="mt-4 space-y-4">
-      <div className="rounded-xl border-2 border-ink texture-wood px-3 pt-2 pb-0 shadow-inner">
+      <div className="overflow-hidden rounded-xl border border-ink/20 surface-walnut px-3 pt-2 pb-0">
         <div
           role="region"
           aria-label="Finished daily records"
@@ -96,27 +96,31 @@ export function CollectionShelf(): JSX.Element {
                   onClick={() => setSelectedKey(key)}
                   aria-pressed={isSelected}
                   aria-label={`${entry.answer.title} by ${entry.answer.artist}, ${entry.date}, ${statusLabel}`}
-                  className={`flex h-48 w-10 items-center justify-between gap-1.5 rounded-t-sm border-x border-t border-ink px-1.5 pt-2.5 pb-3 text-left [writing-mode:vertical-rl] transition-transform duration-(--duration-standard) ease-groove focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper ${PALETTE_BG_CLASS[design.palette.background]} ${PALETTE_INK_CLASS[design.palette.ink]} ${
+                  className={`relative flex h-52 w-10 items-center justify-between gap-2 overflow-hidden rounded-t-sm border-x border-t border-ink/20 px-1.5 pt-3 pb-3.5 text-left [writing-mode:vertical-rl] transition-transform duration-(--duration-standard) ease-groove focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper ${PALETTE_BG_CLASS[design.palette.background]} ${PALETTE_INK_CLASS[design.palette.ink]} ${
                     isSelected
-                      ? "-translate-y-3 shadow-lg"
-                      : "hover:-translate-y-2 focus-visible:-translate-y-2"
+                      ? "-translate-y-3 shadow-lg ring-1 ring-sheet/40"
+                      : "shadow-sm hover:-translate-y-2 focus-visible:-translate-y-2"
                   }`}
                 >
                   <span
                     aria-hidden="true"
-                    className={`h-2 w-full shrink-0 rounded-xs ${PALETTE_ACCENT_BG_CLASS[design.palette.accent]}`}
+                    className="pointer-events-none absolute inset-0 bg-linear-to-r from-sheet/15 via-transparent to-ink/15"
                   />
-                  <span className="min-h-0 flex-1 truncate font-label text-xs font-bold uppercase tracking-wide">
+                  <span
+                    aria-hidden="true"
+                    className={`relative z-10 h-2 w-full shrink-0 rounded-xs ${PALETTE_ACCENT_BG_CLASS[design.palette.accent]}`}
+                  />
+                  <span className="relative z-10 min-h-0 flex-1 truncate font-label text-xs font-semibold uppercase tracking-wide">
                     {channelSegment}
                   </span>
-                  <span className="shrink-0 font-mono text-[10px] opacity-85">
+                  <span className="relative z-10 shrink-0 font-mono text-[10px] opacity-80">
                     {entry.date}
                   </span>
-                  <span className="inline-flex shrink-0 items-center gap-0.5 font-mono text-[10px] font-bold uppercase">
+                  <span className="relative z-10 inline-flex shrink-0 items-center gap-0.5 font-mono text-[10px] font-semibold uppercase">
                     {entry.status === "won" ? (
-                      <Check className="h-3 w-3" strokeWidth={2.5} aria-hidden="true" />
+                      <Check className="h-3 w-3" strokeWidth={2} aria-hidden="true" />
                     ) : (
-                      <X className="h-3 w-3" strokeWidth={2.5} aria-hidden="true" />
+                      <X className="h-3 w-3" strokeWidth={2} aria-hidden="true" />
                     )}
                     <span>{statusLabel}</span>
                   </span>
@@ -127,12 +131,12 @@ export function CollectionShelf(): JSX.Element {
         </div>
         <div
           aria-hidden="true"
-          className="-mx-3 h-3 border-t-2 border-ink bg-wood-dark"
+          className="-mx-3 h-3 border-t border-ink/35 bg-wood-dark"
         />
       </div>
 
       {selectedEntry !== undefined && selectedDesign !== undefined ? (
-        <div className="flex flex-col gap-4 rounded-xl border border-ink/25 bg-paper-dark/60 p-3.5 sm:flex-row sm:items-center">
+        <div className="flex flex-col gap-4 rounded-xl border border-ink/12 bg-paper-dark/50 p-3.5 sm:flex-row sm:items-center">
           <div className="shrink-0">
             <RecordSleeve
               key={`${selectedEntry.genreId}:${selectedEntry.date}:${selectedEntry.answer.id}`}
@@ -151,9 +155,9 @@ export function CollectionShelf(): JSX.Element {
                 <span
                   role="img"
                   aria-label="Missed daily"
-                  className="inline-flex shrink-0 items-center gap-1 rounded-sm border-2 border-stamp-red px-2 py-0.5 font-label text-xs font-bold uppercase tracking-wider text-stamp-red"
+                  className="inline-flex shrink-0 -rotate-2 items-center gap-1 rounded-sm border border-dashed border-stamp-red/75 bg-sheet/85 ring-1 ring-stamp-red/25 ring-offset-1 ring-offset-sheet px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-stamp-red"
                 >
-                  <X className="h-3 w-3" strokeWidth={2.5} aria-hidden="true" />
+                  <X className="h-3 w-3" strokeWidth={1.75} aria-hidden="true" />
                   <span>Missed</span>
                 </span>
               )}
