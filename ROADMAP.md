@@ -173,17 +173,17 @@ Replace the dark zinc dashboard with an independent record shop visual world. De
 
 ---
 
-## Phase 9: Sunlit Archival Desk UI Overhaul
+## Phase 9: Listening-Room UI & Morphing Counter Choreography
 
-Recalibrate the visual world into a sunlit archival desk: warm paper tones, tactile walnut and brushed aluminum hardware, editorial serif/sans/mono typography, and an instant-play centered listening booth. Designed in [the archival desk UI spec](./docs/superpowers/specs/2026-12-13-archival-desk-ui-design.md) and tracked in [the archival desk implementation plan](./docs/superpowers/plans/2026-12-13-archival-desk-ui.md).
+Evolved the archival desk into a dark after-hours listening room (`#141311` background, warm charcoal slate cards, brushed gunmetal hardware, oiled walnut plinths, and warm bone typography), paired with a unified morphing `CounterFolio` (`Shelf`, `Card`, `Notes`) and a persistent morphing crate/subgenre drawer. Initial archival desk design in [the archival desk UI spec](./docs/superpowers/specs/2026-12-13-archival-desk-ui-design.md) and [the archival desk implementation plan](./docs/superpowers/plans/2026-12-13-archival-desk-ui.md).
 
-- [x] **9.1 Sunlit archival theme tokens, typography, and surface utilities** (`src/app/globals.css`, `src/app/layout.tsx`)
+- [x] **9.1 Listening-room palette tokens, typography, and surface utilities** (`src/app/globals.css`, `src/app/layout.tsx`)
 - [x] **9.2 Persistent All-Genres Practice stats and share URL support** (`src/lib/`, `src/hooks/`)
-- [x] **9.3 Redesigned Riffld logo, centered archival header, modals, and stamps** (`src/components/ui/`)
-- [x] **9.4 Server-safe crate tree helper and realistic Crate Picker modal** (`src/lib/`, `src/components/genre/`)
-- [x] **9.5 Realistic walnut and brushed-aluminum turntable** (`src/components/game/Turntable.tsx`, `src/components/game/SnippetPlayer.tsx`)
-- [x] **9.6 Memoized-Fuse archival search and linen sleeve-back tracklist** (`src/components/game/GuessInput.tsx`, `src/components/game/GuessList.tsx`, `src/components/game/GuessOption.tsx`)
+- [x] **9.3 Unified morphing `CounterFolio` (`Shelf`, `Card`, `Notes`), presence exit engine, and stamps** (`src/hooks/usePresence.ts`, `src/components/ui/CounterFolio.tsx`)
+- [x] **9.4 Server-safe crate tree helper, `CratePickerModal`, and persistent morphing crate/subgenre drawer** (`src/lib/server/crate-tree.ts`, `src/components/genre/CrateFilterBar.tsx`, `AllGenresCard.tsx`, `CrateGrid.tsx`, `CrateDrawerFrame.tsx`, `SubgenreDrawer.tsx`)
+- [x] **9.5 Oiled walnut and brushed-gunmetal turntable** (`src/components/game/Turntable.tsx`, `src/components/game/SnippetPlayer.tsx`)
+- [x] **9.6 Memoized-Fuse catalog search and sleeve-back tracklist** (`src/components/game/GuessInput.tsx`, `src/components/game/GuessList.tsx`, `src/components/game/GuessOption.tsx`)
 - [x] **9.7 Centered middle-third booth and instant-play All-Genres homepage** (`src/app/`, `src/components/game/`)
-- [x] **9.8 Realistic sleeve reveal, thermal receipt, preview player, and sunlit finale** (`src/components/game/`)
-- [x] **9.9 Archival Crate 404 page and cartoon-artifact sweep** (`src/app/not-found.tsx`, `src/app/globals.css`)
-- [x] **9.10 Final audit, screenshots, and documentation**
+- [x] **9.8 Sleeve reveal, thermal receipt, preview player, and round finale** (`src/components/game/`)
+- [x] **9.9 Warped vinyl 404 page and material sheen sweep** (`src/app/not-found.tsx`, `src/app/globals.css`)
+- [x] **9.10 Final audit, production build, and documentation**

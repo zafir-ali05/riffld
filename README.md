@@ -69,9 +69,9 @@ flowchart LR
 ```
 
 1. **Play right away or pick a crate**: `/` drops straight into a randomized All-Genres listening booth (non-repeating within the session), or open `CratePickerModal` from the booth bar (`/?genre=<root>` deep-links straight to a root crate; `"Daily drops"` opens with the `"Daily only"` filter active).
-2. **Listen**: play a short snippet on the walnut-and-aluminum turntable (`1s -> 2s -> 4s -> 7s -> 11s -> 16s`).
+2. **Listen**: play a short snippet on the oiled-walnut and brushed-gunmetal turntable (`1s -> 2s -> 4s -> 7s -> 11s -> 16s`).
 3. **Guess or skip**: search the active pool with typo-tolerant Fuse.js autocomplete. Every wrong guess or skip unlocks more audio.
-4. **Share & track**: track All-Genres practice and Daily Crate stats in `MemberCard` (2-tab switch on `/`) and share your spoiler-free result receipt.
+4. **Share & track**: switch across `Shelf`, `Card`, and `Notes` inside the unified `CounterFolio` (with All-Genres practice and Daily Crate stats in `Card`) and share your spoiler-free result receipt.
 
 ---
 
@@ -104,8 +104,12 @@ Each guess row renders a double-hairline inked stamp paired with text and `aria-
 #### Instant-Play All-Genres Booth (`/`)
 - Opening `/` starts directly in Practice mode across all 3,082 catalog tracks (`genreId = "all"`, non-repeating within the session) with no standalone genre grid cluttering the home screen.
 - All-Genres Practice rounds persist to a dedicated versioned `localStorage` key (`riffld:v1:practice:all`), keeping `riffld:v1:stats` isolated for Daily Mode.
-- On `/`, the header `MemberCard` modal offers two tabs: **All Genres** (persistent practice record) and **Daily Crates** (rollup across daily channels).
-- Clicking **Crate: All Genres** or **Daily drops (N/8)** in `BoothChannelBar` opens `CratePickerModal` (`/?genre=<root>` opens that root crate automatically; `"Daily drops"` toggles the `"Daily only"` filter).
+- On `/`, the header opens the unified morphing `CounterFolio` (`Shelf`, `Card`, `Notes`) with smooth presence exit and dynamic height transitions; its `Card` tab switches between **All Genres** (persistent practice record) and **Daily Crates** (rollup across daily channels).
+- Clicking **Crate: All Genres** or **Daily drops (N/8)** in `BoothChannelBar` opens `CratePickerModal` (`/?genre=<root>` opens that root crate automatically; `"Daily drops"` toggles the `"Daily only"` filter), featuring a persistent morphing crate/subgenre drawer (`CrateDrawerFrame` + `SubgenreDrawer`).
+
+#### Listening-Room Visual System
+- **After-hours palette**: `#141311` listening-room background, warm charcoal slate cards (`#1F1D1A`), brushed gunmetal hardware (`#322E2A`), oiled walnut plinths (`#4A3222`), and warm bone typography (`#EFE9DD` / `#A69E91`) paired with Newsreader, DM Sans, and IBM Plex Mono.
+- **Choreographed surfaces**: `usePresence` drives mount/exit phases for `Modal`, `CounterFolio`, and `CrateDrawerFrame`, keeping height and directional tab transitions smooth while honoring `prefers-reduced-motion`.
 
 #### Daily Mode (`/daily/[genre]`)
 - **One synchronized puzzle per genre channel per day**, rolling over at 00:00 UTC.
@@ -361,23 +365,23 @@ riffld/
 │   └── catalog.ts               # CLI helper to fetch Deezer/iTunes tracks into JSON
 ├── src/
 │   ├── app/                     # Next.js App Router
-│   │   ├── globals.css          # Sunlit archival palette tokens & surface utilities
-│   │   ├── layout.tsx           # Root layout & Google fonts (Newsreader, DM Sans, IBM Plex Mono)
+│   │   ├── globals.css          # Dark listening-room palette tokens, animations & surface utilities
+│   │   ├── layout.tsx           # Root layout, ambient lamp & Google fonts (Newsreader, DM Sans, IBM Plex Mono)
 │   │   ├── page.tsx             # Instant-play All-Genres booth (supports /?genre=<root>)
 │   │   ├── daily/[genre]/       # Daily challenge for a genre channel
 │   │   ├── play/[genre]/        # Infinite practice mode for a genre channel
-│   │   ├── not-found.tsx        # Archival Crate 404 fallback page
+│   │   ├── not-found.tsx        # Warped vinyl record 404 fallback page
 │   │   └── api/
 │   │       ├── audio/[trackId]/ # Resolves fresh 30s preview URL from Deezer/iTunes
 │   │       └── daily/[genre]/   # Returns today's puzzle metadata & validates guesses
 │   ├── components/
-│   │   ├── game/                # BoothChannelBar, GameBoard, Turntable, TonearmSvg, SnippetPlayer, GuessInput, GuessOption, GuessList, RoundFooter, RecordSleeve, RoundFinale, ResultModal, PreviewPlayer, ShareReceipt
-│   │   ├── genre/               # CratePickerModal, GenrePicker, Crate, SubgenreDrawer, ChannelLinks
-│   │   └── ui/                  # TopNav, RiffldLogo, MemberCard, LinerNotes, CollectionShelf, FeedbackBadge, Modal, TransitionLink
+│   │   ├── game/                # BoothChannelBar, GameBoard, GuessInput, GuessList, GuessOption, PreviewPlayer, RecordSleeve, ResultModal, RoundFinale, RoundFooter, ShareReceipt, SnippetPlayer, TonearmSvg, Turntable
+│   │   ├── genre/               # AllGenresCard, ChannelLinks, Crate, CrateDrawerFrame, CrateFilterBar, CrateGrid, CratePickerModal, GenrePicker, SubgenreDrawer
+│   │   └── ui/                  # CollectionShelf, CounterFolio, FeedbackBadge, LinerNotes, MemberCard, Modal, RiffldLogo, TopNav, TransitionLink
 │   ├── data/
 │   │   ├── genres/              # Genre taxonomy JSON files (8 root genres)
 │   │   └── tracks/              # Curated track catalogs per root genre (.json)
-│   ├── hooks/                   # useAudioSnippet, useGameState, useLocalStats, usePlatterRotation, usePrefersReducedMotion, useSequence
+│   ├── hooks/                   # useAudioSnippet, useGameState, useLocalStats, usePlatterRotation, usePrefersReducedMotion, usePresence, useSequence
 │   ├── lib/
 │   │   ├── server/
 │   │   │   ├── crate-tree.ts    # Server-safe crate tree & track-count rollup builder
@@ -439,7 +443,7 @@ Contributions are welcome, especially **genre & subgenre track curation**! Addin
 - [x] **Fuse.js** autocomplete with artist/song feedback
 - [x] **Daily Mode** & **Infinite Mode** across launch genres and subgenres
 - [x] **`localStorage` stats & streaks** + shareable emoji grid
-- [x] **Sunlit Archival Desk UI & Instant-Play `/`**: All-Genres booth with `riffld:v1:practice:all`, 2-tab `MemberCard`, and on-demand `CratePickerModal`
+- [x] **Dark Listening-Room UI & Instant-Play `/`**: After-hours palette (`#141311`, charcoal slate, gunmetal, oiled walnut, warm bone ink), instant-play All-Genres booth with `riffld:v1:practice:all`, unified morphing `CounterFolio` (`Shelf`, `Card`, `Notes`), and `CratePickerModal` with persistent morphing crate drawer
 
 ### v1.5: Polish & Expansion
 - [x] Seed launch catalog past 50+ micro-genres (3,082 tracks across 66 micro-genres)
