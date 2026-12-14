@@ -127,7 +127,7 @@ export function Crate({
           </div>
         </div>
 
-        <div className="mt-2 flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5 font-mono text-[10px] tracking-tight text-ink-muted">
+        <div className="mt-2 flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5 font-mono text-[10px] tracking-tight text-ink/85">
           <span>
             {root.trackCount.toLocaleString()}{" "}
             {root.trackCount === 1 ? "record" : "records"}

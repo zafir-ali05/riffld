@@ -708,6 +708,26 @@ describe("All-Genres Practice persistent stats", () => {
     expect(storage.getItem(STATS_STORAGE_KEY)).toBeNull();
   });
 
+  it("returns default stats when stored envelope has missing or mismatched version", () => {
+    const storage = new MemoryStorage();
+    const validStats = {
+      gamesPlayed: 5,
+      wins: 3,
+      currentStreak: 2,
+      maxStreak: 2,
+      guessDistribution: [1, 1, 1, 0, 0, 0],
+    };
+
+    storage.setItem(PRACTICE_ALL_STORAGE_KEY, JSON.stringify({ stats: validStats }));
+    expect(loadPracticeAllStats(storage)).toEqual(createDefaultGenreStats());
+
+    storage.setItem(
+      PRACTICE_ALL_STORAGE_KEY,
+      JSON.stringify({ version: 2, stats: validStats }),
+    );
+    expect(loadPracticeAllStats(storage)).toEqual(createDefaultGenreStats());
+  });
+
   it("records wins and losses across multiple rounds on the same UTC day without touching daily stats", () => {
     const storage = new MemoryStorage();
 

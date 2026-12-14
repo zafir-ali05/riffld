@@ -67,7 +67,11 @@ export function MemberCard({
             );
           })}
         </div>
-        <p className="sr-only">Streak {stats.currentStreak} days</p>
+        <p className="sr-only">
+          {scopeLabel === "All Genres"
+            ? `Streak ${stats.currentStreak}`
+            : `Streak ${stats.currentStreak} days`}
+        </p>
       </div>
 
       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">

@@ -7,6 +7,7 @@ import type { CrateFilter } from "@/components/genre/GenrePicker";
 import type { GameMode } from "@/hooks/useGameState";
 import {
   countCompletedRootDailies,
+  filterDailyEligibleRoots,
   loadTodayDailyProgressByChannel,
   type RootChannelItem,
 } from "@/lib/crate-progress";
@@ -68,15 +69,7 @@ export function BoothChannelBar({
     setProgressByChannel(loadTodayDailyProgressByChannel(rootGenres));
   }, [rootGenres, roundStatus, guessCount]);
 
-  const dailyRoots = rootGenres.filter(
-    (root) =>
-      root.dailyEligible ||
-      root.subgenres.some(
-        (sub) =>
-          sub.dailyEligible ||
-          sub.microGenres.some((micro) => micro.dailyEligible),
-      ),
-  );
+  const dailyRoots = filterDailyEligibleRoots(rootGenres);
   const completedDailyCount = countCompletedRootDailies(
     dailyRoots,
     progressByChannel,

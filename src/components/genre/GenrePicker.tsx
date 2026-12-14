@@ -8,6 +8,7 @@ import { TransitionLink } from "@/components/ui/TransitionLink";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import {
   countCompletedRootDailies,
+  filterDailyEligibleRoots,
   getRootProgressSummary,
   loadTodayDailyProgressByChannel,
   type RootChannelItem,
@@ -97,9 +98,7 @@ export function GenrePicker({
 
   if (rootGenres.length === 0) return null;
 
-  const visibleRoots = filter === "daily"
-    ? rootGenres.filter((r) => r.dailyEligible || r.subgenres.some((s) => s.dailyEligible || s.microGenres.some((m) => m.dailyEligible)))
-    : rootGenres;
+  const visibleRoots = filter === "daily" ? filterDailyEligibleRoots(rootGenres) : rootGenres;
   const activeRoot = openRootId !== null ? visibleRoots.find((item) => item.id === openRootId) : undefined;
   const activeRootFromChannel = resolveRootId(rootGenres, activeChannelId);
   const completedDailyCount = countCompletedRootDailies(visibleRoots, progressByChannel);
@@ -151,7 +150,7 @@ export function GenrePicker({
         </div>
         <p className="font-mono text-xs text-ink-muted">
           {filter === "daily"
-            ? `${completedDailyCount}/${visibleRoots.length} solved today`
+            ? `${completedDailyCount}/${visibleRoots.length} played today`
             : `${visibleRoots.length} ${visibleRoots.length === 1 ? "crate" : "crates"}, ${totalTracks.toLocaleString()} ${totalTracks === 1 ? "record" : "records"}`}
         </p>
       </div>

@@ -38,6 +38,20 @@ export type CrateProgressSummary =
   | { kind: "lost" }
   | null;
 
+export function filterDailyEligibleRoots(
+  roots: readonly RootChannelItem[],
+): RootChannelItem[] {
+  return roots.filter(
+    (root) =>
+      root.dailyEligible ||
+      root.subgenres.some(
+        (sub) =>
+          sub.dailyEligible ||
+          sub.microGenres.some((micro) => micro.dailyEligible),
+      ),
+  );
+}
+
 function collectChannelIds(root: RootChannelItem): string[] {
   const ids = new Set<string>([root.id]);
   for (const sub of root.subgenres) {

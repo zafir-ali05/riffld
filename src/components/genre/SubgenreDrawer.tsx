@@ -93,7 +93,7 @@ export function SubgenreDrawer({
         >
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <div className="font-mono text-[11px] uppercase tracking-wider text-ink-muted">
+              <div className="font-mono text-[11px] uppercase tracking-wider text-ink/85">
                 Crate {rootGenre.indexLabel} / {formatRecords(rootGenre.trackCount)}
               </div>
               <h2 id={headingId} tabIndex={-1} className="mt-0.5 font-display text-xl leading-tight text-ink focus:outline-none sm:text-2xl">
@@ -125,7 +125,7 @@ export function SubgenreDrawer({
 
           {visibleSubgenres.length > 0 ? (
             <div className="mt-3.5">
-              <div className="font-mono text-[11px] uppercase tracking-wider text-ink-muted">Subgenre sleeves</div>
+              <div className="font-mono text-[11px] uppercase tracking-wider text-ink/85">Subgenre sleeves</div>
               <div role="group" aria-label={`${rootGenre.name} subgenres`} className="-mx-1 mt-1 flex snap-x scroll-px-3 gap-2.5 overflow-x-auto px-2 py-3.5 sm:gap-3">
                 {visibleSubgenres.map((sub, index) => {
                   const isSelected = selectedSub?.id === sub.id;
@@ -164,7 +164,7 @@ export function SubgenreDrawer({
               <div className="flex flex-wrap items-center justify-between gap-2.5">
                 <div>
                   <h3 className="font-display text-base font-medium leading-tight text-ink sm:text-lg">{selectedSub.name}</h3>
-                  <p className="font-mono text-[11px] text-ink-muted">{formatRecords(selectedSub.trackCount)}</p>
+                  <p className="font-mono text-[11px] text-ink/85">{formatRecords(selectedSub.trackCount)}</p>
                 </div>
                 {showSelectedSubLinks ? (
                   <ChannelLinks channelId={selectedSub.id} channelName={selectedSub.name} dailyEligible={selectedSub.dailyEligible} progress={progressByChannel[selectedSub.id]} showPractice={showPractice} />

@@ -408,7 +408,11 @@ export function loadPracticeAllStats(
     }
 
     const parsed: unknown = JSON.parse(raw);
-    if (!isRecord(parsed) || !isRecord(parsed.stats)) {
+    if (
+      !isRecord(parsed) ||
+      parsed.version !== STORAGE_VERSION ||
+      !isRecord(parsed.stats)
+    ) {
       return createDefaultGenreStats();
     }
 
