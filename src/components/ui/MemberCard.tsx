@@ -1,4 +1,5 @@
 import type { JSX } from "react";
+import { getStaggerDelayMs } from "@/lib/motion";
 import { getPunchCardState, PUNCH_CARD_SIZE } from "@/lib/record-shop";
 import type { LocalGenreStats } from "@/types/catalog";
 
@@ -109,11 +110,14 @@ export function MemberCard({
                 <span className="sr-only">Try {idx + 1}:</span>
                 <div className="flex-1">
                   <div
-                    style={{ width: `${widthPercent}%` }}
+                    style={{
+                      width: `${widthPercent}%`,
+                      animationDelay: `${getStaggerDelayMs(idx, 28, 140)}ms`,
+                    }}
                     className={
                       hasCount
-                        ? "flex h-6 min-w-8 items-center justify-end rounded-r border border-ink/20 bg-mustard/90 px-2 font-medium tabular-nums text-paper"
-                        : "flex h-6 min-w-8 items-center justify-end rounded-r border border-ink/12 bg-paper-dark/60 px-2 tabular-nums text-ink-muted"
+                        ? "flex h-6 min-w-8 origin-left items-center justify-end rounded-r border border-ink/20 bg-mustard/90 px-2 font-medium tabular-nums text-paper animate-bar-grow transition-[width] duration-350 ease-(--ease-out-quart) motion-reduce:animate-none motion-reduce:transition-none"
+                        : "flex h-6 min-w-8 origin-left items-center justify-end rounded-r border border-ink/12 bg-paper-dark/60 px-2 tabular-nums text-ink-muted animate-bar-grow transition-[width] duration-350 ease-(--ease-out-quart) motion-reduce:animate-none motion-reduce:transition-none"
                     }
                   >
                     <span>{count}</span>

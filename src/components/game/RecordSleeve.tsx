@@ -124,8 +124,8 @@ export function RecordSleeve({
     ? "line-clamp-2 font-display text-xs leading-tight"
     : "line-clamp-2 font-display text-base leading-tight sm:text-lg";
   const artistClass = isSmall
-    ? "mt-0.5 truncate font-label text-[11px] font-medium opacity-85"
-    : "mt-1 truncate font-label text-xs font-medium uppercase tracking-wide opacity-85";
+    ? "mt-0.5 truncate font-label text-[11px] font-medium opacity-95"
+    : "mt-1 truncate font-label text-xs font-medium uppercase tracking-wide opacity-95";
 
   return (
     <div className={`relative inline-block max-w-full select-none ${wrapperPadClass}`}>
@@ -168,7 +168,7 @@ export function RecordSleeve({
             aria-hidden="true"
             className={`shrink-0 rounded-xs border border-ink/20 ${isSmall ? "h-1.5 w-5" : "h-2 w-7"} ${PALETTE_ACCENT_BG_CLASS[design.palette.accent]}`}
           />
-          <span className="font-mono text-[10px] font-medium tracking-wider uppercase opacity-90">
+          <span className="font-mono text-[10px] font-medium tracking-wider uppercase opacity-95">
             {design.catalogNumber}
           </span>
         </div>

@@ -83,13 +83,13 @@ export function CollectionShelf(): JSX.Element {
             const channelSegment =
               entry.genreId.split(".").pop() ?? entry.genreId;
             const statusLabel = entry.status === "won" ? "Sold" : "Missed";
-            const delayMs = getStaggerDelayMs(index, 50, 450);
+            const delayMs = getStaggerDelayMs(index, 24, 168);
 
             return (
               <div
                 key={key}
-                style={{ animationDelay: `${delayMs}ms` }}
-                className="shrink-0 animate-rise-in"
+                style={{ animationDelay: `${delayMs}ms`, animationDuration: "280ms" }}
+                className="shrink-0 animate-rise-in motion-reduce:animate-none"
               >
                 <button
                   type="button"
@@ -113,7 +113,7 @@ export function CollectionShelf(): JSX.Element {
                   <span className="relative z-10 min-h-0 flex-1 truncate font-label text-xs font-semibold uppercase tracking-wide">
                     {channelSegment}
                   </span>
-                  <span className="relative z-10 shrink-0 font-mono text-[10px] opacity-80">
+                  <span className="relative z-10 shrink-0 font-mono text-[10px] opacity-95">
                     {entry.date}
                   </span>
                   <span className="relative z-10 inline-flex shrink-0 items-center gap-0.5 font-mono text-[10px] font-semibold uppercase">
@@ -136,7 +136,11 @@ export function CollectionShelf(): JSX.Element {
       </div>
 
       {selectedEntry !== undefined && selectedDesign !== undefined ? (
-        <div className="flex flex-col gap-4 rounded-xl border border-ink/12 bg-paper-dark/50 p-3.5 sm:flex-row sm:items-center">
+        <div
+          key={getEntryKey(selectedEntry)}
+          style={{ animationDuration: "220ms" }}
+          className="flex flex-col gap-4 rounded-xl border border-ink/12 bg-paper-dark/50 p-3.5 animate-paper-in motion-reduce:animate-none sm:flex-row sm:items-center"
+        >
           <div className="shrink-0">
             <RecordSleeve
               key={`${selectedEntry.genreId}:${selectedEntry.date}:${selectedEntry.answer.id}`}

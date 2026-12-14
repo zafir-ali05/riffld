@@ -10,6 +10,42 @@ export const PLATTER_TARGET_DEG_PER_SEC = (PLATTER_RPM * 360) / 60;
 export const PLATTER_SPINUP_MS = 550;
 export const PLATTER_COAST_MS = 750;
 
+export const PANEL_ENTER_MS = 340;
+export const PANEL_EXIT_MS = 210;
+
+export type PresencePhase = "closed" | "entering" | "open" | "exiting";
+
+export interface PresenceStep {
+  nextPhase: PresencePhase;
+  scheduleEnter: boolean;
+  scheduleExit: boolean;
+}
+
+export function resolvePresencePhase(
+  currentPhase: PresencePhase,
+  isOpen: boolean,
+  reducedMotion: boolean,
+  exitDurationMs: number = PANEL_EXIT_MS,
+): PresenceStep {
+  if (isOpen) {
+    if (reducedMotion || currentPhase === "open" || currentPhase === "exiting") {
+      return { nextPhase: "open", scheduleEnter: false, scheduleExit: false };
+    }
+    return { nextPhase: "entering", scheduleEnter: true, scheduleExit: false };
+  }
+
+  if (
+    currentPhase === "closed" ||
+    reducedMotion ||
+    !Number.isFinite(exitDurationMs) ||
+    exitDurationMs <= 0
+  ) {
+    return { nextPhase: "closed", scheduleEnter: false, scheduleExit: false };
+  }
+
+  return { nextPhase: "exiting", scheduleEnter: false, scheduleExit: true };
+}
+
 export interface SequenceStep<T extends string = string> {
   id: T;
   durationMs: number;

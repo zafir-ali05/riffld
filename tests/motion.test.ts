@@ -4,9 +4,13 @@ import {
   stepPlatterVelocity,
   getSequenceStepAt,
   getSequenceTotalMs,
+  resolvePresencePhase,
+  PANEL_ENTER_MS,
+  PANEL_EXIT_MS,
   PLATTER_TARGET_DEG_PER_SEC,
   PLATTER_SPINUP_MS,
   PLATTER_COAST_MS,
+  type PresencePhase,
 } from "@/lib/motion";
 
 describe("getStaggerDelayMs", () => {
@@ -60,5 +64,81 @@ describe("getSequenceStepAt", () => {
   });
   it("returns done immediately for an empty sequence", () => {
     expect(getSequenceStepAt([], 0)).toEqual({ step: "done", index: 0 });
+  });
+});
+
+describe("presence engine constants and resolvePresencePhase", () => {
+  it("exports positive panel enter and exit timings", () => {
+    expect(PANEL_ENTER_MS).toBe(340);
+    expect(PANEL_EXIT_MS).toBe(210);
+  });
+
+  it("mounts as entering and requests enter frames when opening from closed", () => {
+    const step = resolvePresencePhase("closed", true, false, PANEL_EXIT_MS);
+    expect(step).toEqual({
+      nextPhase: "entering" satisfies PresencePhase,
+      scheduleEnter: true,
+      scheduleExit: false,
+    });
+  });
+
+  it("settles immediately to open when reduced motion is enabled", () => {
+    expect(resolvePresencePhase("closed", true, true, PANEL_EXIT_MS)).toEqual({
+      nextPhase: "open",
+      scheduleEnter: false,
+      scheduleExit: false,
+    });
+    expect(resolvePresencePhase("entering", true, true, PANEL_EXIT_MS)).toEqual({
+      nextPhase: "open",
+      scheduleEnter: false,
+      scheduleExit: false,
+    });
+  });
+
+  it("keeps open phase stable without rescheduling", () => {
+    expect(resolvePresencePhase("open", true, false, PANEL_EXIT_MS)).toEqual({
+      nextPhase: "open",
+      scheduleEnter: false,
+      scheduleExit: false,
+    });
+  });
+
+  it("transitions open or entering to exiting and schedules exit timer when closing", () => {
+    expect(resolvePresencePhase("open", false, false, PANEL_EXIT_MS)).toEqual({
+      nextPhase: "exiting",
+      scheduleEnter: false,
+      scheduleExit: true,
+    });
+    expect(resolvePresencePhase("entering", false, false, PANEL_EXIT_MS)).toEqual({
+      nextPhase: "exiting",
+      scheduleEnter: false,
+      scheduleExit: true,
+    });
+  });
+
+  it("closes immediately when already closed, reduced motion is on, or exit duration is zero", () => {
+    expect(resolvePresencePhase("closed", false, false, PANEL_EXIT_MS)).toEqual({
+      nextPhase: "closed",
+      scheduleEnter: false,
+      scheduleExit: false,
+    });
+    expect(resolvePresencePhase("open", false, true, PANEL_EXIT_MS)).toEqual({
+      nextPhase: "closed",
+      scheduleEnter: false,
+      scheduleExit: false,
+    });
+    expect(resolvePresencePhase("open", false, false, 0)).toEqual({
+      nextPhase: "closed",
+      scheduleEnter: false,
+      scheduleExit: false,
+    });
+  });
+
+  it("recovers back toward open when reopened mid-exit", () => {
+    expect(resolvePresencePhase("exiting", true, false, PANEL_EXIT_MS)).toEqual({
+      nextPhase: "open",
+      scheduleEnter: false,
+      scheduleExit: false,
+    });
   });
 });
