@@ -377,7 +377,7 @@ riffld/
 │   ├── components/
 │   │   ├── game/                # BoothChannelBar, GameBoard, GuessInput, GuessList, GuessOption, PreviewPlayer, RecordSleeve, ResultModal, RoundFinale, RoundFooter, ShareReceipt, SnippetPlayer, TonearmSvg, Turntable
 │   │   ├── genre/               # AllGenresCard, ChannelLinks, Crate, CrateDrawerFrame, CrateFilterBar, CrateGrid, CratePickerModal, GenrePicker, SubgenreDrawer
-│   │   └── ui/                  # CollectionShelf, CounterFolio, FeedbackBadge, LinerNotes, MemberCard, Modal, RiffldLogo, TopNav, TransitionLink
+│   │   └── ui/                  # CollectionShelf, CounterFolio, FeedbackBadge, LinerNotes, ListeningRoomBackdrop, MemberCard, Modal, RiffldLogo, TopNav, TransitionLink
 │   ├── data/
 │   │   ├── genres/              # Genre taxonomy JSON files (8 root genres)
 │   │   └── tracks/              # Curated track catalogs per root genre (.json)

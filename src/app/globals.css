@@ -56,6 +56,7 @@
   --animate-panel-glide-right: panel-glide-right 240ms var(--ease-out-quart) both;
   --animate-panel-glide-left: panel-glide-left 240ms var(--ease-out-quart) both;
   --animate-bar-grow: bar-grow 420ms var(--ease-out-quart) both;
+  --animate-backdrop-spin: backdrop-spin 120s linear infinite;
 
   @keyframes stamp-land {
     from {
@@ -173,6 +174,15 @@
       transform: scaleX(1);
     }
   }
+
+  @keyframes backdrop-spin {
+    from {
+      transform: rotate(0deg);
+    }
+    to {
+      transform: rotate(360deg);
+    }
+  }
 }
 
 @utility surface-sheet {
@@ -250,10 +260,35 @@
 
 @utility ambient-lamp {
   background: radial-gradient(
-    ellipse 85% 52% at 50% -6%,
-    color-mix(in srgb, var(--color-brass) 14%, transparent) 0%,
-    color-mix(in srgb, var(--color-wood) 12%, transparent) 46%,
+    ellipse 80% 56% at 50% -4%,
+    color-mix(in srgb, var(--color-brass) 18%, transparent) 0%,
+    color-mix(in srgb, var(--color-wood) 16%, transparent) 44%,
     transparent 100%
+  );
+}
+
+@utility backdrop-slats {
+  background-image: repeating-linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--color-shadow) 72%, transparent) 0px,
+    color-mix(in srgb, var(--color-shadow) 72%, transparent) 6px,
+    color-mix(in srgb, var(--color-wood-dark) 58%, transparent) 6px,
+    color-mix(in srgb, var(--color-wood-dark) 58%, transparent) 12px,
+    color-mix(in srgb, var(--color-wood) 36%, transparent) 12px,
+    color-mix(in srgb, var(--color-wood) 36%, transparent) 22px,
+    color-mix(in srgb, var(--color-highlight) 5%, transparent) 22px,
+    color-mix(in srgb, var(--color-highlight) 5%, transparent) 23px,
+    color-mix(in srgb, var(--color-shadow) 65%, transparent) 23px,
+    color-mix(in srgb, var(--color-shadow) 65%, transparent) 28px
+  );
+  mask-image: linear-gradient(
+    90deg,
+    black 0%,
+    black 20%,
+    rgba(0, 0, 0, 0.18) 38%,
+    rgba(0, 0, 0, 0.18) 62%,
+    black 80%,
+    black 100%
   );
 }
 

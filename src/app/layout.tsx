@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { DM_Sans, IBM_Plex_Mono, Newsreader } from "next/font/google";
+import { ListeningRoomBackdrop } from "@/components/ui/ListeningRoomBackdrop";
 import "./globals.css";
 
 const newsreader = Newsreader({
@@ -39,10 +40,7 @@ export default function RootLayout({
       className={`${newsreader.variable} ${dmSans.variable} ${ibmPlexMono.variable}`}
     >
       <body className="min-h-screen texture-paper text-ink font-label antialiased">
-        <div
-          aria-hidden="true"
-          className="fixed inset-0 pointer-events-none -z-10 ambient-lamp animate-lamp-breathe"
-        />
+        <ListeningRoomBackdrop />
         {children}
       </body>
     </html>
